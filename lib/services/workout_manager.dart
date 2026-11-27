@@ -20,56 +20,62 @@ class WorkoutManager extends ChangeNotifier {
   final ActiveWorkoutRepository _activeWorkoutRepository;
 
   WorkoutManager({
-  required WorkoutRepository workoutRepository,
-  required TrainingCycleRepository trainingCycleRepository,
-  required ActiveWorkoutRepository activeWorkoutRepository,
-}) : _workoutRepository = workoutRepository,
-     _trainingCycleRepository = trainingCycleRepository,
-     _activeWorkoutRepository = activeWorkoutRepository;
+    required WorkoutRepository workoutRepository,
+    required TrainingCycleRepository trainingCycleRepository,
+    required ActiveWorkoutRepository activeWorkoutRepository,
+  }) : _workoutRepository = workoutRepository,
+       _trainingCycleRepository = trainingCycleRepository,
+       _activeWorkoutRepository = activeWorkoutRepository;
 
-WorkoutSession? _session;
+  WorkoutSession? _session;
 
-Future<void> _persistenceQueue = Future<void>.value();
+  Future<void> _persistenceQueue = Future<void>.value();
 
-Future<void> _saveActiveWorkout() {
-  final currentSession = _session;
+  Future<void> _saveActiveWorkout() {
+    final currentSession = _session;
 
-  _persistenceQueue = _persistenceQueue.then((_) async {
     if (currentSession == null) {
-      return;
+      return _persistenceQueue;
     }
 
-    await _activeWorkoutRepository.saveActiveWorkout(
-      session: currentSession,
-    );
-  });
+    final saveFuture = _persistenceQueue
+        .catchError((Object error) {
+          debugPrint('Previous active workout save failed: $error');
+        })
+        .then((_) async {
+          await _activeWorkoutRepository.saveActiveWorkout(
+            session: currentSession,
+          );
+        });
 
-  return _persistenceQueue;
-}
+    _persistenceQueue = saveFuture;
 
-bool _isReady = false;
-
-bool get isReady => _isReady;
-
-Future<void>? _restoreFuture;
-
-WorkoutSession? get session => _session;
-
-Future<void> restoreActiveWorkout() {
-  return _restoreFuture ??= _restoreActiveWorkoutInternal();
-}
-
-Future<void> _restoreActiveWorkoutInternal() async {
-  try {
-    _session = await _activeWorkoutRepository.getActiveWorkout();
-    _isReady = true;
-  } catch (_) {
-    _restoreFuture = null;
-    rethrow;
-  } finally {
-    notifyListeners();
+    return saveFuture;
   }
-}
+
+  bool _isReady = false;
+
+  bool get isReady => _isReady;
+
+  Future<void>? _restoreFuture;
+
+  WorkoutSession? get session => _session;
+
+  Future<void> restoreActiveWorkout() {
+    return _restoreFuture ??= _restoreActiveWorkoutInternal();
+  }
+
+  Future<void> _restoreActiveWorkoutInternal() async {
+    try {
+      _session = await _activeWorkoutRepository.getActiveWorkout();
+      _isReady = true;
+    } catch (_) {
+      _restoreFuture = null;
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
+  }
 
   bool get hasActiveWorkout => _session != null;
 
@@ -101,6 +107,8 @@ Future<void> _restoreActiveWorkoutInternal() async {
   DateTime? _workoutEndTime;
 
   bool _isFinishingWorkout = false;
+
+  bool _isCancellingWorkout = false;
 
   WorkoutSession? get completedSession => _completedSession;
 
@@ -153,7 +161,7 @@ Future<void> _restoreActiveWorkoutInternal() async {
     required List<Exercise> exercises,
     required List<ProgramExercise> programExercises,
   }) {
-    if (!_isReady || _isFinishingWorkout) return;
+    if (!_isReady || _isFinishingWorkout || _isCancellingWorkout) return;
     if (exercises.isEmpty || programExercises.isEmpty) return;
 
     final sortedProgramExercises = [...programExercises]
@@ -196,6 +204,8 @@ Future<void> _restoreActiveWorkoutInternal() async {
       exercises: workoutExercises,
     );
 
+    _saveActiveWorkout();
+
     notifyListeners();
   }
 
@@ -204,7 +214,7 @@ Future<void> _restoreActiveWorkoutInternal() async {
     required WorkoutType type,
     String? programName,
   }) {
-    if (!_isReady || _isFinishingWorkout) return;
+    if (!_isReady || _isFinishingWorkout || _isCancellingWorkout) return;
     if (exercises.isEmpty) return;
 
     _completedSession = null;
@@ -225,7 +235,7 @@ Future<void> _restoreActiveWorkoutInternal() async {
   }
 
   void addExercise(Exercise exercise) {
-    if (_isFinishingWorkout) return;
+    if (_isFinishingWorkout || _isCancellingWorkout) return;
     if (_session == null) return;
 
     final exists = _session!.exercises.any(
@@ -241,7 +251,7 @@ Future<void> _restoreActiveWorkoutInternal() async {
   }
 
   void removeExercise(int index) {
-    if (_isFinishingWorkout) return;
+    if (_isFinishingWorkout || _isCancellingWorkout) return;
     if (_session == null) return;
     if (index < 0 || index >= totalExercises) return;
 
@@ -252,7 +262,7 @@ Future<void> _restoreActiveWorkoutInternal() async {
   }
 
   void reorderExercises(int oldIndex, int newIndex) {
-    if (_isFinishingWorkout) return;
+    if (_isFinishingWorkout || _isCancellingWorkout) return;
     if (_session == null) return;
 
     final exercises = [..._session!.exercises];
@@ -272,7 +282,7 @@ Future<void> _restoreActiveWorkoutInternal() async {
     required double weight,
     required int reps,
   }) {
-    if (_isFinishingWorkout) return;
+    if (_isFinishingWorkout || _isCancellingWorkout) return;
     final workoutExercise = _getExercise(exerciseIndex);
     if (workoutExercise == null) return;
 
@@ -293,7 +303,8 @@ Future<void> _restoreActiveWorkoutInternal() async {
   }
 
   bool completeSet({required int exerciseIndex, required int setIndex}) {
-    if (_isFinishingWorkout) return false;
+    if (_isFinishingWorkout || _isCancellingWorkout) return false;
+
     final workoutExercise = _getExercise(exerciseIndex);
     if (workoutExercise == null) return false;
 
@@ -345,69 +356,76 @@ Future<void> _restoreActiveWorkoutInternal() async {
   }
 
   Future<bool> finishWorkout() async {
-  if (_isFinishingWorkout) return false;
+    if (_isFinishingWorkout) return false;
 
-  if (!_isSessionComplete()) return false;
+    if (!_isSessionComplete()) return false;
 
-  _isFinishingWorkout = true;
+    _isFinishingWorkout = true;
 
-  final sessionToSave = _session!;
-  final endTime = DateTime.now();
+    final sessionToSave = _session!;
+    final endTime = DateTime.now();
 
-  try {
-    await _persistenceQueue;
+    try {
+      await _persistenceQueue;
 
-    await _workoutRepository.saveAndDeleteActiveWorkout(
-      session: sessionToSave,
-      endTime: endTime,
-    );
+      await _workoutRepository.saveAndDeleteActiveWorkout(
+        session: sessionToSave,
+        endTime: endTime,
+      );
 
-    _completedSession = sessionToSave;
-    _workoutEndTime = endTime;
-    _session = null;
+      _completedSession = sessionToSave;
+      _workoutEndTime = endTime;
+      _session = null;
 
-    notifyListeners();
+      notifyListeners();
 
-    return true;
-  } catch (error, stackTrace) {
-    debugPrint('Failed to save workout: $error');
-    debugPrintStack(stackTrace: stackTrace);
+      return true;
+    } catch (error, stackTrace) {
+      debugPrint('Failed to save workout: $error');
+      debugPrintStack(stackTrace: stackTrace);
 
-    return false;
-  } finally {
-    _isFinishingWorkout = false;
-    notifyListeners();
+      return false;
+    } finally {
+      _isFinishingWorkout = false;
+      notifyListeners();
+    }
   }
-}
 
   Future<List<WorkoutHistoryItem>> getWorkoutHistory() {
     return _workoutRepository.getWorkoutHistoryItems();
   }
 
   Future<void> cancelWorkout() async {
-  if (_isFinishingWorkout) return;
+    if (_isFinishingWorkout || _isCancellingWorkout) return;
 
-  final sessionToDelete = _session;
+    final sessionToDelete = _session;
 
-  if (sessionToDelete == null) return;
+    if (sessionToDelete == null) return;
 
-  try {
-    await _persistenceQueue;
-
-    await _activeWorkoutRepository.deleteActiveWorkout(
-      sessionToDelete.id,
-    );
-
-    _session = null;
-    _completedSession = null;
-    _workoutEndTime = null;
-
+    _isCancellingWorkout = true;
     notifyListeners();
-  } catch (error, stackTrace) {
-    debugPrint('Failed to cancel workout: $error');
-    debugPrintStack(stackTrace: stackTrace);
+
+    try {
+      try {
+        await _persistenceQueue;
+      } catch (error, stackTrace) {
+        debugPrint('Failed to wait for active workout persistence: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }
+
+      await _activeWorkoutRepository.deleteActiveWorkout(sessionToDelete.id);
+
+      _session = null;
+      _completedSession = null;
+      _workoutEndTime = null;
+    } catch (error, stackTrace) {
+      debugPrint('Failed to cancel workout: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _isCancellingWorkout = false;
+      notifyListeners();
+    }
   }
-}
 
   Future<WorkoutSessionDetails?> getWorkoutDetails(String sessionId) {
     return _workoutRepository.getWorkoutDetails(sessionId);
