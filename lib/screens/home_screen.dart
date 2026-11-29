@@ -12,7 +12,6 @@ import '../data/workouts/exercise_library.dart';
 import '../models/training_cycle_progress.dart';
 import '../services/user_scope.dart';
 
-
 const Color bgColor = Color(0xFF0B0B16);
 const Color cardColor = Color(0xFF15182F);
 const Color purpleColor = Color(0xFF9B5CFF);
@@ -34,21 +33,18 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isLoadingExercises = true;
   bool _hasLoadedExercises = false;
 
-  
-
-
   @override
-void didChangeDependencies() {
-  super.didChangeDependencies();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
 
-  _loadStats();
-  _loadTrainingCycleProgress();
+    _loadStats();
+    _loadTrainingCycleProgress();
 
-  if (!_hasLoadedExercises) {
-    _hasLoadedExercises = true;
-    _loadSuggestedExercises();
+    if (!_hasLoadedExercises) {
+      _hasLoadedExercises = true;
+      _loadSuggestedExercises();
+    }
   }
-}
 
   Future<void> _loadStats() async {
     final manager = WorkoutScope.of(context);
@@ -68,38 +64,38 @@ void didChangeDependencies() {
   }
 
   Future<void> _loadTrainingCycleProgress() async {
-  final manager = WorkoutScope.of(context);
+    final manager = WorkoutScope.of(context);
 
-  final progress = await manager.getTrainingCycleProgress();
+    final progress = await manager.getTrainingCycleProgress();
 
-  if (!mounted) return;
+    if (!mounted) return;
 
-  setState(() {
-    _cycleProgress = progress;
-  });
-}
-
-  Future<void> _loadSuggestedExercises() async {
-  final exercises = await loadAllExercises();
-
-  final suggestions = <Exercise>[];
-  final usedGroups = <String>{};
-
-  for (final exercise in exercises) {
-    if (usedGroups.add(exercise.muscleGroup)) {
-      suggestions.add(exercise);
-    }
-
-    if (suggestions.length == 3) break;
+    setState(() {
+      _cycleProgress = progress;
+    });
   }
 
-  if (!mounted) return;
+  Future<void> _loadSuggestedExercises() async {
+    final exercises = await loadAllExercises();
 
-  setState(() {
-    _suggestedExercises = suggestions;
-    _isLoadingExercises = false;
-  });
-}
+    final suggestions = <Exercise>[];
+    final usedGroups = <String>{};
+
+    for (final exercise in exercises) {
+      if (usedGroups.add(exercise.muscleGroup)) {
+        suggestions.add(exercise);
+      }
+
+      if (suggestions.length == 3) break;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _suggestedExercises = suggestions;
+      _isLoadingExercises = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,10 +105,9 @@ void didChangeDependencies() {
 
     final programManager = TrainingProgramScope.of(context);
 
-final programs = programManager.programs;
+    final programs = programManager.programs;
 
-final isArabic =
-    Localizations.localeOf(context).languageCode == 'ar';
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -159,8 +154,8 @@ final isArabic =
               // Welcome
               Text(
                 userProfile == null || userProfile.name.trim().isEmpty
-                  ? l10n.homeWelcome
-                  : '${l10n.homeWelcome}، ${userProfile.name}',
+                    ? l10n.homeWelcome
+                    : '${l10n.homeWelcome}، ${userProfile.name}',
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -175,177 +170,173 @@ final isArabic =
 
               const SizedBox(height: 25),
 
-             // Training cycle
-Container(
-  width: double.infinity,
-  padding: const EdgeInsets.all(20),
-  decoration: BoxDecoration(
-    borderRadius: BorderRadius.circular(22),
-    gradient: const LinearGradient(
-      colors: [purpleColor, Color(0xFF4932C9)],
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-    ),
-  ),
-  child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          const Icon(
-            Icons.track_changes,
-            color: Colors.white,
-            size: 35,
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'دورتك التدريبية',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+              // Training cycle
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: const LinearGradient(
+                    colors: [purpleColor, Color(0xFF4932C9)],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.track_changes,
+                          color: Colors.white,
+                          size: 35,
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text(
+                            'دورتك التدريبية',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          _cycleProgress == null
+                              ? '--'
+                              : '${_cycleProgress!.completedDays}/${_cycleProgress!.targetDays}',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _cycleProgress == null
+                          ? 'جارٍ تحميل تقدمك...'
+                          : _cycleProgress!.isCompleted
+                          ? 'أكملت الدورة التدريبية بنجاح!'
+                          : 'متبقي ${_cycleProgress!.remainingDays} يوم تدريب لإكمال الدورة',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 16),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: LinearProgressIndicator(
+                        value: _cycleProgress?.progress ?? 0,
+                        minHeight: 9,
+                        backgroundColor: Colors.white24,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ),
-          Text(
-            _cycleProgress == null
-                ? '--'
-                : '${_cycleProgress!.completedDays}/${_cycleProgress!.targetDays}',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text(
-        _cycleProgress == null
-            ? 'جارٍ تحميل تقدمك...'
-            : _cycleProgress!.isCompleted
-                ? 'أكملت الدورة التدريبية بنجاح!'
-                : 'متبقي ${_cycleProgress!.remainingDays} يوم تدريب لإكمال الدورة',
-        style: const TextStyle(color: Colors.white70),
-      ),
-      const SizedBox(height: 16),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: LinearProgressIndicator(
-          value: _cycleProgress?.progress ?? 0,
-          minHeight: 9,
-          backgroundColor: Colors.white24,
-          valueColor: const AlwaysStoppedAnimation<Color>(
-            Colors.white,
-          ),
-        ),
-      ),
-    ],
-  ),
-),
 
               const SizedBox(height: 25),
 
               // Statistics
               // Start Workout Button
-SizedBox(
-  width: double.infinity,
-  height: 58,
-  child: ElevatedButton.icon(
-    onPressed: () {
-      context.push(AppRouter.workoutSetup);
-    },
-    icon: const Icon(
-      Icons.fitness_center,
-      color: Colors.white,
-    ),
-    label: Text(
-      l10n.startWorkout,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: Colors.white,
-      ),
-    ),
-    style: ElevatedButton.styleFrom(
-      backgroundColor: purpleColor,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-    ),
-  ),
-),
+              SizedBox(
+                width: double.infinity,
+                height: 58,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.push(AppRouter.courses);
+                  },
+                  icon: const Icon(Icons.fitness_center, color: Colors.white),
+                  label: Text(
+                    l10n.startWorkout,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: purpleColor,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                ),
+              ),
 
-const SizedBox(height: 30),
+              const SizedBox(height: 30),
               // Monthly Activity
-Text(
-  l10n.todayActivity,
-  style: const TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.bold,
-    color: Colors.white,
-  ),
-),
-const SizedBox(height: 15),
+              Text(
+                l10n.todayActivity,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 15),
 
-if (_isLoading)
-  const Center(
-    child: CircularProgressIndicator(
-      color: purpleColor,
-    ),
-  )
-else ...[
-  Row(
-  children: [
-    Expanded(
-      child: _StatCard(
-        icon: Icons.fitness_center,
-        iconColor: purpleColor,
-        title: 'التمارين المنجزة',
-        value: '${_stats?.workoutCount ?? 0}',
-        subtitle: 'إجمالي التمارين',
-      ),
-    ),
-    const SizedBox(width: 12),
-    Expanded(
-      child: _StatCard(
-        icon: Icons.calendar_month,
-        iconColor: pinkColor,
-        title: 'أيام التدريب',
-        value: '${_stats?.trainingDays ?? 0}',
-        subtitle: 'أيام مارست فيها التدريب',
-      ),
-    ),
-  ],
-),
-const SizedBox(height: 12),
-Row(
-  children: [
-    Expanded(
-      child: _StatCard(
-        icon: Icons.timer_outlined,
-        iconColor: Colors.orangeAccent,
-        title: 'وقت التدريب',
-        value: '${_stats?.totalDuration.inMinutes ?? 0} دقيقة',
-        subtitle: 'إجمالي وقت التمرين',
-      ),
-    ),
-    const SizedBox(width: 12),
-    Expanded(
-      child: _StatCard(
-        icon: Icons.monitor_weight_outlined,
-        iconColor: Colors.lightBlueAccent,
-        title: 'إجمالي الوزن',
-        value: '${(_stats?.totalWeightLifted ?? 0).toStringAsFixed(0)} كغم',
-        subtitle: 'مجموع الأوزان المرفوعة',
-      ),
-    ),
-  ],
-),
-],
+              if (_isLoading)
+                const Center(
+                  child: CircularProgressIndicator(color: purpleColor),
+                )
+              else ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.fitness_center,
+                        iconColor: purpleColor,
+                        title: 'التمارين المنجزة',
+                        value: '${_stats?.workoutCount ?? 0}',
+                        subtitle: 'إجمالي التمارين',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.calendar_month,
+                        iconColor: pinkColor,
+                        title: 'أيام التدريب',
+                        value: '${_stats?.trainingDays ?? 0}',
+                        subtitle: 'أيام مارست فيها التدريب',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.timer_outlined,
+                        iconColor: Colors.orangeAccent,
+                        title: 'وقت التدريب',
+                        value: '${_stats?.totalDuration.inMinutes ?? 0} دقيقة',
+                        subtitle: 'إجمالي وقت التمرين',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.monitor_weight_outlined,
+                        iconColor: Colors.lightBlueAccent,
+                        title: 'إجمالي الوزن',
+                        value:
+                            '${(_stats?.totalWeightLifted ?? 0).toStringAsFixed(0)} كغم',
+                        subtitle: 'مجموع الأوزان المرفوعة',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
 
               // Programs header
               Row(
@@ -373,35 +364,32 @@ Row(
               const SizedBox(height: 10),
 
               SizedBox(
-  height: 175,
-  child: programManager.isLoading
-      ? const Center(
-          child: CircularProgressIndicator(
-            color: purpleColor,
-          ),
-        )
-      : programs.isEmpty
-          ? Center(
-              child: Text(
-                l10n.trainingPrograms,
-                style: const TextStyle(color: Colors.white54),
-              ),
-            )
-          : ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: programs.length,
-              itemBuilder: (context, index) {
-                final program = programs[index];
+                height: 175,
+                child: programManager.isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(color: purpleColor),
+                      )
+                    : programs.isEmpty
+                    ? Center(
+                        child: Text(
+                          l10n.trainingPrograms,
+                          style: const TextStyle(color: Colors.white54),
+                        ),
+                      )
+                    : ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: programs.length,
+                        itemBuilder: (context, index) {
+                          final program = programs[index];
 
-                return _ProgramCard(
-                  title: program.nameFor(isArabic),
-                  subtitle:
-                      '${program.durationWeeks} ${l10n.weeks}',
-                  icon: Icons.fitness_center,
-                );
-              },
-            ),
-),
+                          return _ProgramCard(
+                            title: program.nameFor(isArabic),
+                            subtitle: '${program.durationWeeks} ${l10n.weeks}',
+                            icon: Icons.fitness_center,
+                          );
+                        },
+                      ),
+              ),
 
               const SizedBox(height: 25),
 
@@ -417,34 +405,35 @@ Row(
               const SizedBox(height: 15),
 
               if (_isLoadingExercises)
-  const Center(
-    child: CircularProgressIndicator(
-      color: purpleColor,
-    ),
-  )
-else if (_suggestedExercises.isEmpty)
-  const Text(
-    'لا توجد تمارين متاحة حالياً',
-    style: TextStyle(color: Colors.white54),
-  )
-else
-  ..._suggestedExercises.map(
-    (exercise) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: _ExerciseTile(
-        title: isArabic ? exercise.name : (exercise.nameEn ?? exercise.name),
-        subtitle: '${exercise.suggestedSets} × ${exercise.suggestedReps}',
-        icon: Icons.fitness_center,
-        image: exercise.image,
-        onTap: () {
-          context.push(
-            AppRouter.exerciseDetails,
-            extra: exercise,
-          );
-        },
-      ),
-    ),
-  ),
+                const Center(
+                  child: CircularProgressIndicator(color: purpleColor),
+                )
+              else if (_suggestedExercises.isEmpty)
+                const Text(
+                  'لا توجد تمارين متاحة حالياً',
+                  style: TextStyle(color: Colors.white54),
+                )
+              else
+                ..._suggestedExercises.map(
+                  (exercise) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _ExerciseTile(
+                      title: isArabic
+                          ? exercise.name
+                          : (exercise.nameEn ?? exercise.name),
+                      subtitle:
+                          '${exercise.suggestedSets} × ${exercise.suggestedReps}',
+                      icon: Icons.fitness_center,
+                      image: exercise.image,
+                      onTap: () {
+                        context.push(
+                          AppRouter.exerciseDetails,
+                          extra: exercise,
+                        );
+                      },
+                    ),
+                  ),
+                ),
 
               const SizedBox(height: 25),
             ],
@@ -619,19 +608,12 @@ class _ExerciseTile extends StatelessWidget {
                   const SizedBox(height: 7),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: Colors.white54,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
                   ),
                 ],
               ),
             ),
-            const Icon(
-              Icons.play_circle_fill,
-              color: purpleColor,
-              size: 35,
-            ),
+            const Icon(Icons.play_circle_fill, color: purpleColor, size: 35),
           ],
         ),
       ),
@@ -643,11 +625,7 @@ class _ExerciseTile extends StatelessWidget {
       width: 65,
       height: 65,
       color: purpleColor.withValues(alpha: 0.18),
-      child: Icon(
-        icon,
-        color: pinkColor,
-        size: 30,
-      ),
+      child: Icon(icon, color: pinkColor, size: 30),
     );
   }
 }

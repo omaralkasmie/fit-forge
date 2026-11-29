@@ -10,6 +10,8 @@ import 'services/training_program_manager.dart';
 import 'services/training_program_scope.dart';
 import 'services/user_manager.dart';
 import 'services/user_scope.dart';
+import 'services/course_manager.dart';
+import 'services/course_scope.dart';
 
 import 'data/local/app_database.dart' hide UserProfile;
 
@@ -18,6 +20,7 @@ import 'repositories/training_program_repository.dart';
 import 'repositories/training_cycle_repository.dart';
 import 'repositories/active_workout_repository.dart';
 import 'repositories/user_repository.dart';
+import 'repositories/course_repository.dart';
 
 void main() {
   runApp(const FitForgeApp());
@@ -40,6 +43,8 @@ class _FitForgeAppState extends State<FitForgeApp> {
   late final TrainingProgramRepository _trainingProgramRepository;
   late final TrainingCycleRepository _trainingCycleRepository;
   late final UserRepository _userRepository;
+  late final CourseRepository _courseRepository;
+  late final CourseManager _courseManager;
 
   late final WorkoutManager _workoutManager;
   late final TrainingProgramManager _trainingProgramManager;
@@ -48,6 +53,7 @@ class _FitForgeAppState extends State<FitForgeApp> {
   late final Future<void> _workoutInitialization;
   late final Future<void> _userInitialization;
   late final Future<void> _appInitialization;
+  late final Future<void> _courseInitialization;
 
   @override
   void initState() {
@@ -63,6 +69,8 @@ class _FitForgeAppState extends State<FitForgeApp> {
     _trainingCycleRepository = TrainingCycleRepository(_database);
     _userRepository = UserRepository(_database);
     _userManager = UserManager(_userRepository);
+    _courseRepository = CourseRepository(_database);
+    _courseManager = CourseManager(_courseRepository);
 
     // Managers
     _workoutManager = WorkoutManager(
@@ -80,12 +88,17 @@ class _FitForgeAppState extends State<FitForgeApp> {
 
     _userInitialization = _userManager.loadProfile();
 
+    _courseInitialization = _courseManager.loadCourses().then((_) async {
+      await _courseManager.checkCourseExpiration();
+    });
+
+    _trainingProgramManager.loadPrograms();
+
     _appInitialization = Future.wait([
       _workoutInitialization,
       _userInitialization,
+      _courseInitialization,
     ]).then((_) {});
-
-    _trainingProgramManager.loadPrograms();
   }
 
   @override
@@ -93,6 +106,7 @@ class _FitForgeAppState extends State<FitForgeApp> {
     _workoutManager.dispose();
     _trainingProgramManager.dispose();
     _userManager.dispose();
+    _courseManager.dispose();
     _database.close();
 
     super.dispose();
@@ -134,28 +148,31 @@ class _FitForgeAppState extends State<FitForgeApp> {
             notifier: _workoutManager,
             child: TrainingProgramScope(
               notifier: _trainingProgramManager,
-              child: MaterialApp.router(
-                debugShowCheckedModeBanner: false,
-                onGenerateTitle: (context) =>
-                    AppLocalizations.of(context)!.appName,
-                theme: ThemeData(
-                  brightness: Brightness.dark,
-                  scaffoldBackgroundColor: const Color(0xFF0B0B12),
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: const Color(0xFF9B5CFF),
+              child: CourseScope(
+                manager: _courseManager,
+                child: MaterialApp.router(
+                  debugShowCheckedModeBanner: false,
+                  onGenerateTitle: (context) =>
+                      AppLocalizations.of(context)!.appName,
+                  theme: ThemeData(
                     brightness: Brightness.dark,
+                    scaffoldBackgroundColor: const Color(0xFF0B0B12),
+                    colorScheme: ColorScheme.fromSeed(
+                      seedColor: const Color(0xFF9B5CFF),
+                      brightness: Brightness.dark,
+                    ),
+                    useMaterial3: true,
                   ),
-                  useMaterial3: true,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  locale: const Locale('ar'),
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  routerConfig: appRouter,
                 ),
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                locale: const Locale('ar'),
-                supportedLocales: AppLocalizations.supportedLocales,
-                routerConfig: appRouter,
               ),
             ),
           ),

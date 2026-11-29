@@ -4652,6 +4652,1608 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   }
 }
 
+class $TrainingCoursesTable extends TrainingCourses
+    with TableInfo<$TrainingCoursesTable, TrainingCourse> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrainingCoursesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationDaysMeta = const VerificationMeta(
+    'durationDays',
+  );
+  @override
+  late final GeneratedColumn<int> durationDays = GeneratedColumn<int>(
+    'duration_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (duration_days > 0)',
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('draft'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    durationDays,
+    status,
+    createdAt,
+    startedAt,
+    completedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'training_courses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrainingCourse> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('duration_days')) {
+      context.handle(
+        _durationDaysMeta,
+        durationDays.isAcceptableOrUnknown(
+          data['duration_days']!,
+          _durationDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationDaysMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrainingCourse map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrainingCourse(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      durationDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_days'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+    );
+  }
+
+  @override
+  $TrainingCoursesTable createAlias(String alias) {
+    return $TrainingCoursesTable(attachedDatabase, alias);
+  }
+}
+
+class TrainingCourse extends DataClass implements Insertable<TrainingCourse> {
+  final String id;
+  final String name;
+  final int durationDays;
+  final String status;
+  final DateTime createdAt;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+  const TrainingCourse({
+    required this.id,
+    required this.name,
+    required this.durationDays,
+    required this.status,
+    required this.createdAt,
+    this.startedAt,
+    this.completedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['duration_days'] = Variable<int>(durationDays);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || startedAt != null) {
+      map['started_at'] = Variable<DateTime>(startedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    return map;
+  }
+
+  TrainingCoursesCompanion toCompanion(bool nullToAbsent) {
+    return TrainingCoursesCompanion(
+      id: Value(id),
+      name: Value(name),
+      durationDays: Value(durationDays),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      startedAt: startedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+    );
+  }
+
+  factory TrainingCourse.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrainingCourse(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      durationDays: serializer.fromJson<int>(json['durationDays']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'durationDays': serializer.toJson<int>(durationDays),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'startedAt': serializer.toJson<DateTime?>(startedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+    };
+  }
+
+  TrainingCourse copyWith({
+    String? id,
+    String? name,
+    int? durationDays,
+    String? status,
+    DateTime? createdAt,
+    Value<DateTime?> startedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
+  }) => TrainingCourse(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    durationDays: durationDays ?? this.durationDays,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    startedAt: startedAt.present ? startedAt.value : this.startedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+  );
+  TrainingCourse copyWithCompanion(TrainingCoursesCompanion data) {
+    return TrainingCourse(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      durationDays: data.durationDays.present
+          ? data.durationDays.value
+          : this.durationDays,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingCourse(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('durationDays: $durationDays, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    durationDays,
+    status,
+    createdAt,
+    startedAt,
+    completedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrainingCourse &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.durationDays == this.durationDays &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.startedAt == this.startedAt &&
+          other.completedAt == this.completedAt);
+}
+
+class TrainingCoursesCompanion extends UpdateCompanion<TrainingCourse> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<int> durationDays;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> startedAt;
+  final Value<DateTime?> completedAt;
+  final Value<int> rowid;
+  const TrainingCoursesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.durationDays = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrainingCoursesCompanion.insert({
+    required String id,
+    required String name,
+    required int durationDays,
+    this.status = const Value.absent(),
+    required DateTime createdAt,
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       durationDays = Value(durationDays),
+       createdAt = Value(createdAt);
+  static Insertable<TrainingCourse> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<int>? durationDays,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? completedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (durationDays != null) 'duration_days': durationDays,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (startedAt != null) 'started_at': startedAt,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrainingCoursesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int>? durationDays,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? startedAt,
+    Value<DateTime?>? completedAt,
+    Value<int>? rowid,
+  }) {
+    return TrainingCoursesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      durationDays: durationDays ?? this.durationDays,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      startedAt: startedAt ?? this.startedAt,
+      completedAt: completedAt ?? this.completedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (durationDays.present) {
+      map['duration_days'] = Variable<int>(durationDays.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingCoursesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('durationDays: $durationDays, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CourseDaysTable extends CourseDays
+    with TableInfo<$CourseDaysTable, CourseDay> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CourseDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
+  @override
+  late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
+    'course_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES training_courses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _dayOrderMeta = const VerificationMeta(
+    'dayOrder',
+  );
+  @override
+  late final GeneratedColumn<int> dayOrder = GeneratedColumn<int>(
+    'day_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (day_order > 0)',
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isRestDayMeta = const VerificationMeta(
+    'isRestDay',
+  );
+  @override
+  late final GeneratedColumn<bool> isRestDay = GeneratedColumn<bool>(
+    'is_rest_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_rest_day" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    courseId,
+    dayOrder,
+    name,
+    isRestDay,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'course_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseDay> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('course_id')) {
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_courseIdMeta);
+    }
+    if (data.containsKey('day_order')) {
+      context.handle(
+        _dayOrderMeta,
+        dayOrder.isAcceptableOrUnknown(data['day_order']!, _dayOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayOrderMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('is_rest_day')) {
+      context.handle(
+        _isRestDayMeta,
+        isRestDay.isAcceptableOrUnknown(data['is_rest_day']!, _isRestDayMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {courseId, dayOrder},
+  ];
+  @override
+  CourseDay map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseDay(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      )!,
+      dayOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_order'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      isRestDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_rest_day'],
+      )!,
+    );
+  }
+
+  @override
+  $CourseDaysTable createAlias(String alias) {
+    return $CourseDaysTable(attachedDatabase, alias);
+  }
+}
+
+class CourseDay extends DataClass implements Insertable<CourseDay> {
+  final String id;
+  final String courseId;
+  final int dayOrder;
+  final String name;
+  final bool isRestDay;
+  const CourseDay({
+    required this.id,
+    required this.courseId,
+    required this.dayOrder,
+    required this.name,
+    required this.isRestDay,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['course_id'] = Variable<String>(courseId);
+    map['day_order'] = Variable<int>(dayOrder);
+    map['name'] = Variable<String>(name);
+    map['is_rest_day'] = Variable<bool>(isRestDay);
+    return map;
+  }
+
+  CourseDaysCompanion toCompanion(bool nullToAbsent) {
+    return CourseDaysCompanion(
+      id: Value(id),
+      courseId: Value(courseId),
+      dayOrder: Value(dayOrder),
+      name: Value(name),
+      isRestDay: Value(isRestDay),
+    );
+  }
+
+  factory CourseDay.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseDay(
+      id: serializer.fromJson<String>(json['id']),
+      courseId: serializer.fromJson<String>(json['courseId']),
+      dayOrder: serializer.fromJson<int>(json['dayOrder']),
+      name: serializer.fromJson<String>(json['name']),
+      isRestDay: serializer.fromJson<bool>(json['isRestDay']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'courseId': serializer.toJson<String>(courseId),
+      'dayOrder': serializer.toJson<int>(dayOrder),
+      'name': serializer.toJson<String>(name),
+      'isRestDay': serializer.toJson<bool>(isRestDay),
+    };
+  }
+
+  CourseDay copyWith({
+    String? id,
+    String? courseId,
+    int? dayOrder,
+    String? name,
+    bool? isRestDay,
+  }) => CourseDay(
+    id: id ?? this.id,
+    courseId: courseId ?? this.courseId,
+    dayOrder: dayOrder ?? this.dayOrder,
+    name: name ?? this.name,
+    isRestDay: isRestDay ?? this.isRestDay,
+  );
+  CourseDay copyWithCompanion(CourseDaysCompanion data) {
+    return CourseDay(
+      id: data.id.present ? data.id.value : this.id,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      dayOrder: data.dayOrder.present ? data.dayOrder.value : this.dayOrder,
+      name: data.name.present ? data.name.value : this.name,
+      isRestDay: data.isRestDay.present ? data.isRestDay.value : this.isRestDay,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseDay(')
+          ..write('id: $id, ')
+          ..write('courseId: $courseId, ')
+          ..write('dayOrder: $dayOrder, ')
+          ..write('name: $name, ')
+          ..write('isRestDay: $isRestDay')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, courseId, dayOrder, name, isRestDay);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseDay &&
+          other.id == this.id &&
+          other.courseId == this.courseId &&
+          other.dayOrder == this.dayOrder &&
+          other.name == this.name &&
+          other.isRestDay == this.isRestDay);
+}
+
+class CourseDaysCompanion extends UpdateCompanion<CourseDay> {
+  final Value<String> id;
+  final Value<String> courseId;
+  final Value<int> dayOrder;
+  final Value<String> name;
+  final Value<bool> isRestDay;
+  final Value<int> rowid;
+  const CourseDaysCompanion({
+    this.id = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.dayOrder = const Value.absent(),
+    this.name = const Value.absent(),
+    this.isRestDay = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CourseDaysCompanion.insert({
+    required String id,
+    required String courseId,
+    required int dayOrder,
+    required String name,
+    this.isRestDay = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       courseId = Value(courseId),
+       dayOrder = Value(dayOrder),
+       name = Value(name);
+  static Insertable<CourseDay> custom({
+    Expression<String>? id,
+    Expression<String>? courseId,
+    Expression<int>? dayOrder,
+    Expression<String>? name,
+    Expression<bool>? isRestDay,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (courseId != null) 'course_id': courseId,
+      if (dayOrder != null) 'day_order': dayOrder,
+      if (name != null) 'name': name,
+      if (isRestDay != null) 'is_rest_day': isRestDay,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CourseDaysCompanion copyWith({
+    Value<String>? id,
+    Value<String>? courseId,
+    Value<int>? dayOrder,
+    Value<String>? name,
+    Value<bool>? isRestDay,
+    Value<int>? rowid,
+  }) {
+    return CourseDaysCompanion(
+      id: id ?? this.id,
+      courseId: courseId ?? this.courseId,
+      dayOrder: dayOrder ?? this.dayOrder,
+      name: name ?? this.name,
+      isRestDay: isRestDay ?? this.isRestDay,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (courseId.present) {
+      map['course_id'] = Variable<String>(courseId.value);
+    }
+    if (dayOrder.present) {
+      map['day_order'] = Variable<int>(dayOrder.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (isRestDay.present) {
+      map['is_rest_day'] = Variable<bool>(isRestDay.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseDaysCompanion(')
+          ..write('id: $id, ')
+          ..write('courseId: $courseId, ')
+          ..write('dayOrder: $dayOrder, ')
+          ..write('name: $name, ')
+          ..write('isRestDay: $isRestDay, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CourseExercisesTable extends CourseExercises
+    with TableInfo<$CourseExercisesTable, CourseExercise> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CourseExercisesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _courseDayIdMeta = const VerificationMeta(
+    'courseDayId',
+  );
+  @override
+  late final GeneratedColumn<String> courseDayId = GeneratedColumn<String>(
+    'course_day_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES course_days (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
+    'exerciseId',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+    'exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exerciseDataMeta = const VerificationMeta(
+    'exerciseData',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseData = GeneratedColumn<String>(
+    'exercise_data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exerciseOrderMeta = const VerificationMeta(
+    'exerciseOrder',
+  );
+  @override
+  late final GeneratedColumn<int> exerciseOrder = GeneratedColumn<int>(
+    'exercise_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    courseDayId,
+    exerciseId,
+    exerciseData,
+    exerciseOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'course_exercises';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseExercise> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('course_day_id')) {
+      context.handle(
+        _courseDayIdMeta,
+        courseDayId.isAcceptableOrUnknown(
+          data['course_day_id']!,
+          _courseDayIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_courseDayIdMeta);
+    }
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+        _exerciseIdMeta,
+        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('exercise_data')) {
+      context.handle(
+        _exerciseDataMeta,
+        exerciseData.isAcceptableOrUnknown(
+          data['exercise_data']!,
+          _exerciseDataMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseDataMeta);
+    }
+    if (data.containsKey('exercise_order')) {
+      context.handle(
+        _exerciseOrderMeta,
+        exerciseOrder.isAcceptableOrUnknown(
+          data['exercise_order']!,
+          _exerciseOrderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseOrderMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CourseExercise map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseExercise(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseDayId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_day_id'],
+      )!,
+      exerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_id'],
+      )!,
+      exerciseData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_data'],
+      )!,
+      exerciseOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}exercise_order'],
+      )!,
+    );
+  }
+
+  @override
+  $CourseExercisesTable createAlias(String alias) {
+    return $CourseExercisesTable(attachedDatabase, alias);
+  }
+}
+
+class CourseExercise extends DataClass implements Insertable<CourseExercise> {
+  final String id;
+  final String courseDayId;
+  final String exerciseId;
+  final String exerciseData;
+  final int exerciseOrder;
+  const CourseExercise({
+    required this.id,
+    required this.courseDayId,
+    required this.exerciseId,
+    required this.exerciseData,
+    required this.exerciseOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['course_day_id'] = Variable<String>(courseDayId);
+    map['exercise_id'] = Variable<String>(exerciseId);
+    map['exercise_data'] = Variable<String>(exerciseData);
+    map['exercise_order'] = Variable<int>(exerciseOrder);
+    return map;
+  }
+
+  CourseExercisesCompanion toCompanion(bool nullToAbsent) {
+    return CourseExercisesCompanion(
+      id: Value(id),
+      courseDayId: Value(courseDayId),
+      exerciseId: Value(exerciseId),
+      exerciseData: Value(exerciseData),
+      exerciseOrder: Value(exerciseOrder),
+    );
+  }
+
+  factory CourseExercise.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseExercise(
+      id: serializer.fromJson<String>(json['id']),
+      courseDayId: serializer.fromJson<String>(json['courseDayId']),
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      exerciseData: serializer.fromJson<String>(json['exerciseData']),
+      exerciseOrder: serializer.fromJson<int>(json['exerciseOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'courseDayId': serializer.toJson<String>(courseDayId),
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'exerciseData': serializer.toJson<String>(exerciseData),
+      'exerciseOrder': serializer.toJson<int>(exerciseOrder),
+    };
+  }
+
+  CourseExercise copyWith({
+    String? id,
+    String? courseDayId,
+    String? exerciseId,
+    String? exerciseData,
+    int? exerciseOrder,
+  }) => CourseExercise(
+    id: id ?? this.id,
+    courseDayId: courseDayId ?? this.courseDayId,
+    exerciseId: exerciseId ?? this.exerciseId,
+    exerciseData: exerciseData ?? this.exerciseData,
+    exerciseOrder: exerciseOrder ?? this.exerciseOrder,
+  );
+  CourseExercise copyWithCompanion(CourseExercisesCompanion data) {
+    return CourseExercise(
+      id: data.id.present ? data.id.value : this.id,
+      courseDayId: data.courseDayId.present
+          ? data.courseDayId.value
+          : this.courseDayId,
+      exerciseId: data.exerciseId.present
+          ? data.exerciseId.value
+          : this.exerciseId,
+      exerciseData: data.exerciseData.present
+          ? data.exerciseData.value
+          : this.exerciseData,
+      exerciseOrder: data.exerciseOrder.present
+          ? data.exerciseOrder.value
+          : this.exerciseOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseExercise(')
+          ..write('id: $id, ')
+          ..write('courseDayId: $courseDayId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('exerciseData: $exerciseData, ')
+          ..write('exerciseOrder: $exerciseOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, courseDayId, exerciseId, exerciseData, exerciseOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseExercise &&
+          other.id == this.id &&
+          other.courseDayId == this.courseDayId &&
+          other.exerciseId == this.exerciseId &&
+          other.exerciseData == this.exerciseData &&
+          other.exerciseOrder == this.exerciseOrder);
+}
+
+class CourseExercisesCompanion extends UpdateCompanion<CourseExercise> {
+  final Value<String> id;
+  final Value<String> courseDayId;
+  final Value<String> exerciseId;
+  final Value<String> exerciseData;
+  final Value<int> exerciseOrder;
+  final Value<int> rowid;
+  const CourseExercisesCompanion({
+    this.id = const Value.absent(),
+    this.courseDayId = const Value.absent(),
+    this.exerciseId = const Value.absent(),
+    this.exerciseData = const Value.absent(),
+    this.exerciseOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CourseExercisesCompanion.insert({
+    required String id,
+    required String courseDayId,
+    required String exerciseId,
+    required String exerciseData,
+    required int exerciseOrder,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       courseDayId = Value(courseDayId),
+       exerciseId = Value(exerciseId),
+       exerciseData = Value(exerciseData),
+       exerciseOrder = Value(exerciseOrder);
+  static Insertable<CourseExercise> custom({
+    Expression<String>? id,
+    Expression<String>? courseDayId,
+    Expression<String>? exerciseId,
+    Expression<String>? exerciseData,
+    Expression<int>? exerciseOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (courseDayId != null) 'course_day_id': courseDayId,
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (exerciseData != null) 'exercise_data': exerciseData,
+      if (exerciseOrder != null) 'exercise_order': exerciseOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CourseExercisesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? courseDayId,
+    Value<String>? exerciseId,
+    Value<String>? exerciseData,
+    Value<int>? exerciseOrder,
+    Value<int>? rowid,
+  }) {
+    return CourseExercisesCompanion(
+      id: id ?? this.id,
+      courseDayId: courseDayId ?? this.courseDayId,
+      exerciseId: exerciseId ?? this.exerciseId,
+      exerciseData: exerciseData ?? this.exerciseData,
+      exerciseOrder: exerciseOrder ?? this.exerciseOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (courseDayId.present) {
+      map['course_day_id'] = Variable<String>(courseDayId.value);
+    }
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (exerciseData.present) {
+      map['exercise_data'] = Variable<String>(exerciseData.value);
+    }
+    if (exerciseOrder.present) {
+      map['exercise_order'] = Variable<int>(exerciseOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseExercisesCompanion(')
+          ..write('id: $id, ')
+          ..write('courseDayId: $courseDayId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('exerciseData: $exerciseData, ')
+          ..write('exerciseOrder: $exerciseOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CourseExerciseSetsTable extends CourseExerciseSets
+    with TableInfo<$CourseExerciseSetsTable, CourseExerciseSet> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CourseExerciseSetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _courseExerciseIdMeta = const VerificationMeta(
+    'courseExerciseId',
+  );
+  @override
+  late final GeneratedColumn<String> courseExerciseId = GeneratedColumn<String>(
+    'course_exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES course_exercises (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _setNumberMeta = const VerificationMeta(
+    'setNumber',
+  );
+  @override
+  late final GeneratedColumn<int> setNumber = GeneratedColumn<int>(
+    'set_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (set_number > 0)',
+  );
+  static const VerificationMeta _targetWeightMeta = const VerificationMeta(
+    'targetWeight',
+  );
+  @override
+  late final GeneratedColumn<double> targetWeight = GeneratedColumn<double>(
+    'target_weight',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: Constant(0.0),
+  );
+  static const VerificationMeta _targetRepsMeta = const VerificationMeta(
+    'targetReps',
+  );
+  @override
+  late final GeneratedColumn<int> targetReps = GeneratedColumn<int>(
+    'target_reps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (target_reps >= 0)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    courseExerciseId,
+    setNumber,
+    targetWeight,
+    targetReps,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'course_exercise_sets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseExerciseSet> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('course_exercise_id')) {
+      context.handle(
+        _courseExerciseIdMeta,
+        courseExerciseId.isAcceptableOrUnknown(
+          data['course_exercise_id']!,
+          _courseExerciseIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_courseExerciseIdMeta);
+    }
+    if (data.containsKey('set_number')) {
+      context.handle(
+        _setNumberMeta,
+        setNumber.isAcceptableOrUnknown(data['set_number']!, _setNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setNumberMeta);
+    }
+    if (data.containsKey('target_weight')) {
+      context.handle(
+        _targetWeightMeta,
+        targetWeight.isAcceptableOrUnknown(
+          data['target_weight']!,
+          _targetWeightMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_reps')) {
+      context.handle(
+        _targetRepsMeta,
+        targetReps.isAcceptableOrUnknown(data['target_reps']!, _targetRepsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetRepsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CourseExerciseSet map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseExerciseSet(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      courseExerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_exercise_id'],
+      )!,
+      setNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}set_number'],
+      )!,
+      targetWeight: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_weight'],
+      )!,
+      targetReps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_reps'],
+      )!,
+    );
+  }
+
+  @override
+  $CourseExerciseSetsTable createAlias(String alias) {
+    return $CourseExerciseSetsTable(attachedDatabase, alias);
+  }
+}
+
+class CourseExerciseSet extends DataClass
+    implements Insertable<CourseExerciseSet> {
+  final String id;
+  final String courseExerciseId;
+  final int setNumber;
+  final double targetWeight;
+  final int targetReps;
+  const CourseExerciseSet({
+    required this.id,
+    required this.courseExerciseId,
+    required this.setNumber,
+    required this.targetWeight,
+    required this.targetReps,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['course_exercise_id'] = Variable<String>(courseExerciseId);
+    map['set_number'] = Variable<int>(setNumber);
+    map['target_weight'] = Variable<double>(targetWeight);
+    map['target_reps'] = Variable<int>(targetReps);
+    return map;
+  }
+
+  CourseExerciseSetsCompanion toCompanion(bool nullToAbsent) {
+    return CourseExerciseSetsCompanion(
+      id: Value(id),
+      courseExerciseId: Value(courseExerciseId),
+      setNumber: Value(setNumber),
+      targetWeight: Value(targetWeight),
+      targetReps: Value(targetReps),
+    );
+  }
+
+  factory CourseExerciseSet.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseExerciseSet(
+      id: serializer.fromJson<String>(json['id']),
+      courseExerciseId: serializer.fromJson<String>(json['courseExerciseId']),
+      setNumber: serializer.fromJson<int>(json['setNumber']),
+      targetWeight: serializer.fromJson<double>(json['targetWeight']),
+      targetReps: serializer.fromJson<int>(json['targetReps']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'courseExerciseId': serializer.toJson<String>(courseExerciseId),
+      'setNumber': serializer.toJson<int>(setNumber),
+      'targetWeight': serializer.toJson<double>(targetWeight),
+      'targetReps': serializer.toJson<int>(targetReps),
+    };
+  }
+
+  CourseExerciseSet copyWith({
+    String? id,
+    String? courseExerciseId,
+    int? setNumber,
+    double? targetWeight,
+    int? targetReps,
+  }) => CourseExerciseSet(
+    id: id ?? this.id,
+    courseExerciseId: courseExerciseId ?? this.courseExerciseId,
+    setNumber: setNumber ?? this.setNumber,
+    targetWeight: targetWeight ?? this.targetWeight,
+    targetReps: targetReps ?? this.targetReps,
+  );
+  CourseExerciseSet copyWithCompanion(CourseExerciseSetsCompanion data) {
+    return CourseExerciseSet(
+      id: data.id.present ? data.id.value : this.id,
+      courseExerciseId: data.courseExerciseId.present
+          ? data.courseExerciseId.value
+          : this.courseExerciseId,
+      setNumber: data.setNumber.present ? data.setNumber.value : this.setNumber,
+      targetWeight: data.targetWeight.present
+          ? data.targetWeight.value
+          : this.targetWeight,
+      targetReps: data.targetReps.present
+          ? data.targetReps.value
+          : this.targetReps,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseExerciseSet(')
+          ..write('id: $id, ')
+          ..write('courseExerciseId: $courseExerciseId, ')
+          ..write('setNumber: $setNumber, ')
+          ..write('targetWeight: $targetWeight, ')
+          ..write('targetReps: $targetReps')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, courseExerciseId, setNumber, targetWeight, targetReps);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseExerciseSet &&
+          other.id == this.id &&
+          other.courseExerciseId == this.courseExerciseId &&
+          other.setNumber == this.setNumber &&
+          other.targetWeight == this.targetWeight &&
+          other.targetReps == this.targetReps);
+}
+
+class CourseExerciseSetsCompanion extends UpdateCompanion<CourseExerciseSet> {
+  final Value<String> id;
+  final Value<String> courseExerciseId;
+  final Value<int> setNumber;
+  final Value<double> targetWeight;
+  final Value<int> targetReps;
+  final Value<int> rowid;
+  const CourseExerciseSetsCompanion({
+    this.id = const Value.absent(),
+    this.courseExerciseId = const Value.absent(),
+    this.setNumber = const Value.absent(),
+    this.targetWeight = const Value.absent(),
+    this.targetReps = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CourseExerciseSetsCompanion.insert({
+    required String id,
+    required String courseExerciseId,
+    required int setNumber,
+    this.targetWeight = const Value.absent(),
+    required int targetReps,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       courseExerciseId = Value(courseExerciseId),
+       setNumber = Value(setNumber),
+       targetReps = Value(targetReps);
+  static Insertable<CourseExerciseSet> custom({
+    Expression<String>? id,
+    Expression<String>? courseExerciseId,
+    Expression<int>? setNumber,
+    Expression<double>? targetWeight,
+    Expression<int>? targetReps,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (courseExerciseId != null) 'course_exercise_id': courseExerciseId,
+      if (setNumber != null) 'set_number': setNumber,
+      if (targetWeight != null) 'target_weight': targetWeight,
+      if (targetReps != null) 'target_reps': targetReps,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CourseExerciseSetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? courseExerciseId,
+    Value<int>? setNumber,
+    Value<double>? targetWeight,
+    Value<int>? targetReps,
+    Value<int>? rowid,
+  }) {
+    return CourseExerciseSetsCompanion(
+      id: id ?? this.id,
+      courseExerciseId: courseExerciseId ?? this.courseExerciseId,
+      setNumber: setNumber ?? this.setNumber,
+      targetWeight: targetWeight ?? this.targetWeight,
+      targetReps: targetReps ?? this.targetReps,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (courseExerciseId.present) {
+      map['course_exercise_id'] = Variable<String>(courseExerciseId.value);
+    }
+    if (setNumber.present) {
+      map['set_number'] = Variable<int>(setNumber.value);
+    }
+    if (targetWeight.present) {
+      map['target_weight'] = Variable<double>(targetWeight.value);
+    }
+    if (targetReps.present) {
+      map['target_reps'] = Variable<int>(targetReps.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseExerciseSetsCompanion(')
+          ..write('id: $id, ')
+          ..write('courseExerciseId: $courseExerciseId, ')
+          ..write('setNumber: $setNumber, ')
+          ..write('targetWeight: $targetWeight, ')
+          ..write('targetReps: $targetReps, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4677,6 +6279,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActiveWorkoutSetsTable activeWorkoutSets =
       $ActiveWorkoutSetsTable(this);
   late final $UserProfilesTable userProfiles = $UserProfilesTable(this);
+  late final $TrainingCoursesTable trainingCourses = $TrainingCoursesTable(
+    this,
+  );
+  late final $CourseDaysTable courseDays = $CourseDaysTable(this);
+  late final $CourseExercisesTable courseExercises = $CourseExercisesTable(
+    this,
+  );
+  late final $CourseExerciseSetsTable courseExerciseSets =
+      $CourseExerciseSetsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4693,6 +6304,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activeWorkoutExercises,
     activeWorkoutSets,
     userProfiles,
+    trainingCourses,
+    courseDays,
+    courseExercises,
+    courseExerciseSets,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4739,6 +6354,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('active_workout_sets', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'training_courses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_days', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'course_days',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_exercises', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'course_exercises',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_exercise_sets', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -8617,6 +10253,1533 @@ typedef $$UserProfilesTableProcessedTableManager =
       UserProfile,
       PrefetchHooks Function()
     >;
+typedef $$TrainingCoursesTableCreateCompanionBuilder =
+    TrainingCoursesCompanion Function({
+      required String id,
+      required String name,
+      required int durationDays,
+      Value<String> status,
+      required DateTime createdAt,
+      Value<DateTime?> startedAt,
+      Value<DateTime?> completedAt,
+      Value<int> rowid,
+    });
+typedef $$TrainingCoursesTableUpdateCompanionBuilder =
+    TrainingCoursesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<int> durationDays,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime?> startedAt,
+      Value<DateTime?> completedAt,
+      Value<int> rowid,
+    });
+
+final class $$TrainingCoursesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $TrainingCoursesTable, TrainingCourse> {
+  $$TrainingCoursesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$CourseDaysTable, List<CourseDay>>
+  _courseDaysRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.courseDays,
+    aliasName: 'training_courses__id__course_days__course_id',
+  );
+
+  $$CourseDaysTableProcessedTableManager get courseDaysRefs {
+    final manager = $$CourseDaysTableTableManager(
+      $_db,
+      $_db.courseDays,
+    ).filter((f) => f.courseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_courseDaysRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TrainingCoursesTableFilterComposer
+    extends Composer<_$AppDatabase, $TrainingCoursesTable> {
+  $$TrainingCoursesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationDays => $composableBuilder(
+    column: $table.durationDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> courseDaysRefs(
+    Expression<bool> Function($$CourseDaysTableFilterComposer f) f,
+  ) {
+    final $$CourseDaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseDays,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseDaysTableFilterComposer(
+            $db: $db,
+            $table: $db.courseDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TrainingCoursesTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrainingCoursesTable> {
+  $$TrainingCoursesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationDays => $composableBuilder(
+    column: $table.durationDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TrainingCoursesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrainingCoursesTable> {
+  $$TrainingCoursesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get durationDays => $composableBuilder(
+    column: $table.durationDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  Expression<T> courseDaysRefs<T extends Object>(
+    Expression<T> Function($$CourseDaysTableAnnotationComposer a) f,
+  ) {
+    final $$CourseDaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseDays,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseDaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TrainingCoursesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrainingCoursesTable,
+          TrainingCourse,
+          $$TrainingCoursesTableFilterComposer,
+          $$TrainingCoursesTableOrderingComposer,
+          $$TrainingCoursesTableAnnotationComposer,
+          $$TrainingCoursesTableCreateCompanionBuilder,
+          $$TrainingCoursesTableUpdateCompanionBuilder,
+          (TrainingCourse, $$TrainingCoursesTableReferences),
+          TrainingCourse,
+          PrefetchHooks Function({bool courseDaysRefs})
+        > {
+  $$TrainingCoursesTableTableManager(
+    _$AppDatabase db,
+    $TrainingCoursesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrainingCoursesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrainingCoursesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrainingCoursesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> durationDays = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrainingCoursesCompanion(
+                id: id,
+                name: name,
+                durationDays: durationDays,
+                status: status,
+                createdAt: createdAt,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required int durationDays,
+                Value<String> status = const Value.absent(),
+                required DateTime createdAt,
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrainingCoursesCompanion.insert(
+                id: id,
+                name: name,
+                durationDays: durationDays,
+                status: status,
+                createdAt: createdAt,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TrainingCoursesTable, TrainingCourse>(table),
+                  $$TrainingCoursesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({courseDaysRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (courseDaysRefs) db.courseDays],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (courseDaysRefs)
+                    await $_getPrefetchedDataByColumns<
+                      TrainingCourse,
+                      $TrainingCoursesTable,
+                      CourseDay,
+                      $CourseDaysTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TrainingCoursesTableReferences
+                          ._courseDaysRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TrainingCoursesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).courseDaysRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'course_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TrainingCoursesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrainingCoursesTable,
+      TrainingCourse,
+      $$TrainingCoursesTableFilterComposer,
+      $$TrainingCoursesTableOrderingComposer,
+      $$TrainingCoursesTableAnnotationComposer,
+      $$TrainingCoursesTableCreateCompanionBuilder,
+      $$TrainingCoursesTableUpdateCompanionBuilder,
+      (TrainingCourse, $$TrainingCoursesTableReferences),
+      TrainingCourse,
+      PrefetchHooks Function({bool courseDaysRefs})
+    >;
+typedef $$CourseDaysTableCreateCompanionBuilder = CourseDaysCompanion Function({
+  required String id,
+  required String courseId,
+  required int dayOrder,
+  required String name,
+  Value<bool> isRestDay,
+  Value<int> rowid,
+});
+typedef $$CourseDaysTableUpdateCompanionBuilder = CourseDaysCompanion Function({
+  Value<String> id,
+  Value<String> courseId,
+  Value<int> dayOrder,
+  Value<String> name,
+  Value<bool> isRestDay,
+  Value<int> rowid,
+});
+
+final class $$CourseDaysTableReferences
+    extends BaseReferences<_$AppDatabase, $CourseDaysTable, CourseDay> {
+  $$CourseDaysTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TrainingCoursesTable _courseIdTable(_$AppDatabase db) => db
+      .trainingCourses
+      .createAlias('course_days__course_id__training_courses__id');
+
+  $$TrainingCoursesTableProcessedTableManager get courseId {
+    final $_column = $_itemColumn<String>('course_id')!;
+
+    final manager = $$TrainingCoursesTableTableManager(
+      $_db,
+      $_db.trainingCourses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_courseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CourseExercisesTable, List<CourseExercise>>
+  _courseExercisesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.courseExercises,
+    aliasName: 'course_days__id__course_exercises__course_day_id',
+  );
+
+  $$CourseExercisesTableProcessedTableManager get courseExercisesRefs {
+    final manager = $$CourseExercisesTableTableManager(
+      $_db,
+      $_db.courseExercises,
+    ).filter((f) => f.courseDayId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _courseExercisesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CourseDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $CourseDaysTable> {
+  $$CourseDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dayOrder => $composableBuilder(
+    column: $table.dayOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRestDay => $composableBuilder(
+    column: $table.isRestDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TrainingCoursesTableFilterComposer get courseId {
+    final $$TrainingCoursesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.trainingCourses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrainingCoursesTableFilterComposer(
+            $db: $db,
+            $table: $db.trainingCourses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> courseExercisesRefs(
+    Expression<bool> Function($$CourseExercisesTableFilterComposer f) f,
+  ) {
+    final $$CourseExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseExercises,
+      getReferencedColumn: (t) => t.courseDayId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.courseExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CourseDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $CourseDaysTable> {
+  $$CourseDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dayOrder => $composableBuilder(
+    column: $table.dayOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRestDay => $composableBuilder(
+    column: $table.isRestDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TrainingCoursesTableOrderingComposer get courseId {
+    final $$TrainingCoursesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.trainingCourses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrainingCoursesTableOrderingComposer(
+            $db: $db,
+            $table: $db.trainingCourses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CourseDaysTable> {
+  $$CourseDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get dayOrder =>
+      $composableBuilder(column: $table.dayOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRestDay =>
+      $composableBuilder(column: $table.isRestDay, builder: (column) => column);
+
+  $$TrainingCoursesTableAnnotationComposer get courseId {
+    final $$TrainingCoursesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.trainingCourses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrainingCoursesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trainingCourses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> courseExercisesRefs<T extends Object>(
+    Expression<T> Function($$CourseExercisesTableAnnotationComposer a) f,
+  ) {
+    final $$CourseExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseExercises,
+      getReferencedColumn: (t) => t.courseDayId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CourseDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CourseDaysTable,
+          CourseDay,
+          $$CourseDaysTableFilterComposer,
+          $$CourseDaysTableOrderingComposer,
+          $$CourseDaysTableAnnotationComposer,
+          $$CourseDaysTableCreateCompanionBuilder,
+          $$CourseDaysTableUpdateCompanionBuilder,
+          (CourseDay, $$CourseDaysTableReferences),
+          CourseDay,
+          PrefetchHooks Function({bool courseId, bool courseExercisesRefs})
+        > {
+  $$CourseDaysTableTableManager(_$AppDatabase db, $CourseDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CourseDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CourseDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CourseDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> courseId = const Value.absent(),
+                Value<int> dayOrder = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> isRestDay = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CourseDaysCompanion(
+                id: id,
+                courseId: courseId,
+                dayOrder: dayOrder,
+                name: name,
+                isRestDay: isRestDay,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String courseId,
+                required int dayOrder,
+                required String name,
+                Value<bool> isRestDay = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CourseDaysCompanion.insert(
+                id: id,
+                courseId: courseId,
+                dayOrder: dayOrder,
+                name: name,
+                isRestDay: isRestDay,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CourseDaysTable, CourseDay>(table),
+                  $$CourseDaysTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({courseId = false, courseExercisesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (courseExercisesRefs) db.courseExercises,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (courseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.courseId,
+                            referencedTable: $$CourseDaysTableReferences
+                                ._courseIdTable(db),
+                            referencedColumn: $$CourseDaysTableReferences
+                                ._courseIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (courseExercisesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CourseDay,
+                          $CourseDaysTable,
+                          CourseExercise,
+                          $CourseExercisesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CourseDaysTableReferences
+                              ._courseExercisesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CourseDaysTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).courseExercisesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'course_day_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CourseDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CourseDaysTable,
+      CourseDay,
+      $$CourseDaysTableFilterComposer,
+      $$CourseDaysTableOrderingComposer,
+      $$CourseDaysTableAnnotationComposer,
+      $$CourseDaysTableCreateCompanionBuilder,
+      $$CourseDaysTableUpdateCompanionBuilder,
+      (CourseDay, $$CourseDaysTableReferences),
+      CourseDay,
+      PrefetchHooks Function({bool courseId, bool courseExercisesRefs})
+    >;
+typedef $$CourseExercisesTableCreateCompanionBuilder =
+    CourseExercisesCompanion Function({
+      required String id,
+      required String courseDayId,
+      required String exerciseId,
+      required String exerciseData,
+      required int exerciseOrder,
+      Value<int> rowid,
+    });
+typedef $$CourseExercisesTableUpdateCompanionBuilder =
+    CourseExercisesCompanion Function({
+      Value<String> id,
+      Value<String> courseDayId,
+      Value<String> exerciseId,
+      Value<String> exerciseData,
+      Value<int> exerciseOrder,
+      Value<int> rowid,
+    });
+
+final class $$CourseExercisesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $CourseExercisesTable, CourseExercise> {
+  $$CourseExercisesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CourseDaysTable _courseDayIdTable(_$AppDatabase db) => db.courseDays
+      .createAlias('course_exercises__course_day_id__course_days__id');
+
+  $$CourseDaysTableProcessedTableManager get courseDayId {
+    final $_column = $_itemColumn<String>('course_day_id')!;
+
+    final manager = $$CourseDaysTableTableManager(
+      $_db,
+      $_db.courseDays,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_courseDayIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CourseExerciseSetsTable, List<CourseExerciseSet>>
+  _courseExerciseSetsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.courseExerciseSets,
+        aliasName:
+            'course_exercises__id__course_exercise_sets__course_exercise_id',
+      );
+
+  $$CourseExerciseSetsTableProcessedTableManager get courseExerciseSetsRefs {
+    final manager =
+        $$CourseExerciseSetsTableTableManager(
+          $_db,
+          $_db.courseExerciseSets,
+        ).filter(
+          (f) => f.courseExerciseId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _courseExerciseSetsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CourseExercisesTableFilterComposer
+    extends Composer<_$AppDatabase, $CourseExercisesTable> {
+  $$CourseExercisesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseData => $composableBuilder(
+    column: $table.exerciseData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get exerciseOrder => $composableBuilder(
+    column: $table.exerciseOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CourseDaysTableFilterComposer get courseDayId {
+    final $$CourseDaysTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseDayId,
+      referencedTable: $db.courseDays,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseDaysTableFilterComposer(
+            $db: $db,
+            $table: $db.courseDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> courseExerciseSetsRefs(
+    Expression<bool> Function($$CourseExerciseSetsTableFilterComposer f) f,
+  ) {
+    final $$CourseExerciseSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseExerciseSets,
+      getReferencedColumn: (t) => t.courseExerciseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseExerciseSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseExerciseSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CourseExercisesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CourseExercisesTable> {
+  $$CourseExercisesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseData => $composableBuilder(
+    column: $table.exerciseData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get exerciseOrder => $composableBuilder(
+    column: $table.exerciseOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CourseDaysTableOrderingComposer get courseDayId {
+    final $$CourseDaysTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseDayId,
+      referencedTable: $db.courseDays,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseDaysTableOrderingComposer(
+            $db: $db,
+            $table: $db.courseDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseExercisesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CourseExercisesTable> {
+  $$CourseExercisesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get exerciseData => $composableBuilder(
+    column: $table.exerciseData,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get exerciseOrder => $composableBuilder(
+    column: $table.exerciseOrder,
+    builder: (column) => column,
+  );
+
+  $$CourseDaysTableAnnotationComposer get courseDayId {
+    final $$CourseDaysTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseDayId,
+      referencedTable: $db.courseDays,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseDaysTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseDays,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> courseExerciseSetsRefs<T extends Object>(
+    Expression<T> Function($$CourseExerciseSetsTableAnnotationComposer a) f,
+  ) {
+    final $$CourseExerciseSetsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.courseExerciseSets,
+          getReferencedColumn: (t) => t.courseExerciseId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CourseExerciseSetsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.courseExerciseSets,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CourseExercisesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CourseExercisesTable,
+          CourseExercise,
+          $$CourseExercisesTableFilterComposer,
+          $$CourseExercisesTableOrderingComposer,
+          $$CourseExercisesTableAnnotationComposer,
+          $$CourseExercisesTableCreateCompanionBuilder,
+          $$CourseExercisesTableUpdateCompanionBuilder,
+          (CourseExercise, $$CourseExercisesTableReferences),
+          CourseExercise,
+          PrefetchHooks Function({
+            bool courseDayId,
+            bool courseExerciseSetsRefs,
+          })
+        > {
+  $$CourseExercisesTableTableManager(
+    _$AppDatabase db,
+    $CourseExercisesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CourseExercisesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CourseExercisesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CourseExercisesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> courseDayId = const Value.absent(),
+                Value<String> exerciseId = const Value.absent(),
+                Value<String> exerciseData = const Value.absent(),
+                Value<int> exerciseOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CourseExercisesCompanion(
+                id: id,
+                courseDayId: courseDayId,
+                exerciseId: exerciseId,
+                exerciseData: exerciseData,
+                exerciseOrder: exerciseOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String courseDayId,
+                required String exerciseId,
+                required String exerciseData,
+                required int exerciseOrder,
+                Value<int> rowid = const Value.absent(),
+              }) => CourseExercisesCompanion.insert(
+                id: id,
+                courseDayId: courseDayId,
+                exerciseId: exerciseId,
+                exerciseData: exerciseData,
+                exerciseOrder: exerciseOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CourseExercisesTable, CourseExercise>(table),
+                  $$CourseExercisesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({courseDayId = false, courseExerciseSetsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (courseExerciseSetsRefs) db.courseExerciseSets,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (courseDayId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.courseDayId,
+                            referencedTable: $$CourseExercisesTableReferences
+                                ._courseDayIdTable(db),
+                            referencedColumn: $$CourseExercisesTableReferences
+                                ._courseDayIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (courseExerciseSetsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CourseExercise,
+                          $CourseExercisesTable,
+                          CourseExerciseSet,
+                          $CourseExerciseSetsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CourseExercisesTableReferences
+                              ._courseExerciseSetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CourseExercisesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).courseExerciseSetsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'course_exercise_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CourseExercisesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CourseExercisesTable,
+      CourseExercise,
+      $$CourseExercisesTableFilterComposer,
+      $$CourseExercisesTableOrderingComposer,
+      $$CourseExercisesTableAnnotationComposer,
+      $$CourseExercisesTableCreateCompanionBuilder,
+      $$CourseExercisesTableUpdateCompanionBuilder,
+      (CourseExercise, $$CourseExercisesTableReferences),
+      CourseExercise,
+      PrefetchHooks Function({bool courseDayId, bool courseExerciseSetsRefs})
+    >;
+typedef $$CourseExerciseSetsTableCreateCompanionBuilder =
+    CourseExerciseSetsCompanion Function({
+      required String id,
+      required String courseExerciseId,
+      required int setNumber,
+      Value<double> targetWeight,
+      required int targetReps,
+      Value<int> rowid,
+    });
+typedef $$CourseExerciseSetsTableUpdateCompanionBuilder =
+    CourseExerciseSetsCompanion Function({
+      Value<String> id,
+      Value<String> courseExerciseId,
+      Value<int> setNumber,
+      Value<double> targetWeight,
+      Value<int> targetReps,
+      Value<int> rowid,
+    });
+
+final class $$CourseExerciseSetsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CourseExerciseSetsTable,
+          CourseExerciseSet
+        > {
+  $$CourseExerciseSetsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CourseExercisesTable _courseExerciseIdTable(_$AppDatabase db) =>
+      db.courseExercises.createAlias(
+        'course_exercise_sets__course_exercise_id__course_exercises__id',
+      );
+
+  $$CourseExercisesTableProcessedTableManager get courseExerciseId {
+    final $_column = $_itemColumn<String>('course_exercise_id')!;
+
+    final manager = $$CourseExercisesTableTableManager(
+      $_db,
+      $_db.courseExercises,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_courseExerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CourseExerciseSetsTableFilterComposer
+    extends Composer<_$AppDatabase, $CourseExerciseSetsTable> {
+  $$CourseExerciseSetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get setNumber => $composableBuilder(
+    column: $table.setNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetWeight => $composableBuilder(
+    column: $table.targetWeight,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetReps => $composableBuilder(
+    column: $table.targetReps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CourseExercisesTableFilterComposer get courseExerciseId {
+    final $$CourseExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseExerciseId,
+      referencedTable: $db.courseExercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.courseExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseExerciseSetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CourseExerciseSetsTable> {
+  $$CourseExerciseSetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get setNumber => $composableBuilder(
+    column: $table.setNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetWeight => $composableBuilder(
+    column: $table.targetWeight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetReps => $composableBuilder(
+    column: $table.targetReps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CourseExercisesTableOrderingComposer get courseExerciseId {
+    final $$CourseExercisesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseExerciseId,
+      referencedTable: $db.courseExercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseExercisesTableOrderingComposer(
+            $db: $db,
+            $table: $db.courseExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseExerciseSetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CourseExerciseSetsTable> {
+  $$CourseExerciseSetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get setNumber =>
+      $composableBuilder(column: $table.setNumber, builder: (column) => column);
+
+  GeneratedColumn<double> get targetWeight => $composableBuilder(
+    column: $table.targetWeight,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get targetReps => $composableBuilder(
+    column: $table.targetReps,
+    builder: (column) => column,
+  );
+
+  $$CourseExercisesTableAnnotationComposer get courseExerciseId {
+    final $$CourseExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseExerciseId,
+      referencedTable: $db.courseExercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseExerciseSetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CourseExerciseSetsTable,
+          CourseExerciseSet,
+          $$CourseExerciseSetsTableFilterComposer,
+          $$CourseExerciseSetsTableOrderingComposer,
+          $$CourseExerciseSetsTableAnnotationComposer,
+          $$CourseExerciseSetsTableCreateCompanionBuilder,
+          $$CourseExerciseSetsTableUpdateCompanionBuilder,
+          (CourseExerciseSet, $$CourseExerciseSetsTableReferences),
+          CourseExerciseSet,
+          PrefetchHooks Function({bool courseExerciseId})
+        > {
+  $$CourseExerciseSetsTableTableManager(
+    _$AppDatabase db,
+    $CourseExerciseSetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CourseExerciseSetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CourseExerciseSetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CourseExerciseSetsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> courseExerciseId = const Value.absent(),
+                Value<int> setNumber = const Value.absent(),
+                Value<double> targetWeight = const Value.absent(),
+                Value<int> targetReps = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CourseExerciseSetsCompanion(
+                id: id,
+                courseExerciseId: courseExerciseId,
+                setNumber: setNumber,
+                targetWeight: targetWeight,
+                targetReps: targetReps,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String courseExerciseId,
+                required int setNumber,
+                Value<double> targetWeight = const Value.absent(),
+                required int targetReps,
+                Value<int> rowid = const Value.absent(),
+              }) => CourseExerciseSetsCompanion.insert(
+                id: id,
+                courseExerciseId: courseExerciseId,
+                setNumber: setNumber,
+                targetWeight: targetWeight,
+                targetReps: targetReps,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CourseExerciseSetsTable, CourseExerciseSet>(
+                    table,
+                  ),
+                  $$CourseExerciseSetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({courseExerciseId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (courseExerciseId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.courseExerciseId,
+                        referencedTable: $$CourseExerciseSetsTableReferences
+                            ._courseExerciseIdTable(db),
+                        referencedColumn: $$CourseExerciseSetsTableReferences
+                            ._courseExerciseIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CourseExerciseSetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CourseExerciseSetsTable,
+      CourseExerciseSet,
+      $$CourseExerciseSetsTableFilterComposer,
+      $$CourseExerciseSetsTableOrderingComposer,
+      $$CourseExerciseSetsTableAnnotationComposer,
+      $$CourseExerciseSetsTableCreateCompanionBuilder,
+      $$CourseExerciseSetsTableUpdateCompanionBuilder,
+      (CourseExerciseSet, $$CourseExerciseSetsTableReferences),
+      CourseExerciseSet,
+      PrefetchHooks Function({bool courseExerciseId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8646,4 +11809,12 @@ class $AppDatabaseManager {
       $$ActiveWorkoutSetsTableTableManager(_db, _db.activeWorkoutSets);
   $$UserProfilesTableTableManager get userProfiles =>
       $$UserProfilesTableTableManager(_db, _db.userProfiles);
+  $$TrainingCoursesTableTableManager get trainingCourses =>
+      $$TrainingCoursesTableTableManager(_db, _db.trainingCourses);
+  $$CourseDaysTableTableManager get courseDays =>
+      $$CourseDaysTableTableManager(_db, _db.courseDays);
+  $$CourseExercisesTableTableManager get courseExercises =>
+      $$CourseExercisesTableTableManager(_db, _db.courseExercises);
+  $$CourseExerciseSetsTableTableManager get courseExerciseSets =>
+      $$CourseExerciseSetsTableTableManager(_db, _db.courseExerciseSets);
 }

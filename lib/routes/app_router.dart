@@ -26,6 +26,8 @@ import '../screens/workout_details_screen.dart';
 import '../models/training_program.dart';
 import '../screens/program_details_screen.dart';
 import '../screens/edit_profile_screen.dart';
+import '../screens/courses_screen.dart';
+import '../screens/create_course_screen.dart';
 
 class AppRouter {
   static const login = '/login';
@@ -47,10 +49,11 @@ class AppRouter {
   static const activeWorkout = '/active-workout';
   static const workoutSummary = '/workout-summary';
   static const workoutHistory = '/workout-history';
-  static const workoutDetails ='/workout-details';
+  static const workoutDetails = '/workout-details';
   static const programDetails = '/program-details';
   static const editProfile = '/edit-profile';
-  
+  static const courses = '/courses';
+  static const createCourse = '/create-course';
 }
 
 final appRouter = GoRouter(
@@ -88,15 +91,13 @@ final appRouter = GoRouter(
       builder: (context, state) => const ProgramsScreen(),
     ),
     GoRoute(
-  path: AppRouter.programDetails,
-  builder: (context, state) {
-    final program = state.extra as TrainingProgram;
+      path: AppRouter.programDetails,
+      builder: (context, state) {
+        final program = state.extra as TrainingProgram;
 
-    return ProgramDetailsScreen(
-      program: program,
-    );
-  },
-),
+        return ProgramDetailsScreen(program: program);
+      },
+    ),
     GoRoute(
       path: AppRouter.progress,
       builder: (context, state) => const ProgressScreen(),
@@ -214,6 +215,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRouter.editProfile,
       builder: (context, state) => const EditProfileScreen(),
+    ),
+    GoRoute(
+      path: AppRouter.courses,
+      builder: (context, state) => const CoursesScreen(),
+    ),
+    GoRoute(
+      path: AppRouter.createCourse,
+      builder: (context, state) => const CreateCourseScreen(),
     ),
   ],
 );

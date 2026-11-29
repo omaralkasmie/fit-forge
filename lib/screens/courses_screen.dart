@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+
+import '../services/course_scope.dart';
+import '../models/training_course.dart';
+
+import 'package:go_router/go_router.dart';
+
+import '../routes/app_router.dart';
+
+class CoursesScreen extends StatefulWidget {
+  const CoursesScreen({super.key});
+
+  @override
+  State<CoursesScreen> createState() => _CoursesScreenState();
+}
+
+class _CoursesScreenState extends State<CoursesScreen> {
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveCourseCard(TrainingCourse course) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF15182F),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF9B5CFF).withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.fitness_center, color: Color(0xFF9B5CFF)),
+              SizedBox(width: 10),
+              Text(
+                'الكورس النشط',
+                style: TextStyle(
+                  color: Color(0xFF9B5CFF),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            course.name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'مدة الكورس: ${course.durationDays} يوم',
+            style: const TextStyle(color: Colors.white70),
+          ),
+          if (course.startedAt != null) ...[
+            const SizedBox(height: 5),
+            Text(
+              'تاريخ البدء: ${course.startedAt!.day}/${course.startedAt!.month}/${course.startedAt!.year}',
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDraftCard(TrainingCourse course) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF15182F),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            course.name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'المدة: ${course.durationDays} يوم',
+            style: const TextStyle(color: Colors.white54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompletedCard(TrainingCourse course) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF15182F),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.green.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  course.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Icon(Icons.check_circle, color: Colors.greenAccent),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'المدة: ${course.durationDays} يوم',
+            style: const TextStyle(color: Colors.white54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyMessage(String message) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Text(message, style: const TextStyle(color: Colors.white54)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final courseManager = CourseScope.of(context);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0B12),
+      appBar: AppBar(
+        title: const Text(
+          'الكورسات التدريبية',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFF0B0B12),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: AnimatedBuilder(
+        animation: courseManager,
+        builder: (context, child) {
+          if (courseManager.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(color: Color(0xFF9B5CFF)),
+            );
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionTitle('الكورس الحالي'),
+                if (courseManager.activeCourse != null)
+                  _buildActiveCourseCard(courseManager.activeCourse!)
+                else
+                  _buildEmptyMessage('لا يوجد كورس نشط حالياً'),
+
+                const SizedBox(height: 20),
+
+                _buildSectionTitle('المسودات'),
+                if (courseManager.draftCourses.isEmpty)
+                  _buildEmptyMessage('لا توجد مسودات حالياً')
+                else
+                  ...courseManager.draftCourses.map(_buildDraftCard),
+
+                const SizedBox(height: 20),
+
+                _buildSectionTitle('الكورسات المكتملة'),
+                if (courseManager.completedCourses.isEmpty)
+                  _buildEmptyMessage('لا توجد كورسات مكتملة حتى الآن')
+                else
+                  ...courseManager.completedCourses.map(_buildCompletedCard),
+              ],
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          context.push(AppRouter.createCourse);
+        },
+        backgroundColor: const Color(0xFF7138FF),
+        icon: const Icon(Icons.add, color: Colors.white),
+        label: const Text(
+          'إنشاء كورس جديد',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+}

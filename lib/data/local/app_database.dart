@@ -194,8 +194,9 @@ class TrainingCycle extends Table {
 
   DateTimeColumn get startDate => dateTime()();
 
-  IntColumn get targetDays => integer()
-      .customConstraint('NOT NULL DEFAULT 28 CHECK (target_days > 0)')();
+  IntColumn get targetDays => integer().customConstraint(
+    'NOT NULL DEFAULT 28 CHECK (target_days > 0)',
+  )();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -231,6 +232,88 @@ class UserProfiles extends Table {
 }
 
 // ==============================
+// Training Courses Tables
+// ==============================
+
+class TrainingCourses extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get name => text()();
+
+  IntColumn get durationDays =>
+      integer().customConstraint('NOT NULL CHECK (duration_days > 0)')();
+
+  // draft, active, completed
+  TextColumn get status => text().withDefault(const Constant('draft'))();
+
+  DateTimeColumn get createdAt => dateTime()();
+
+  DateTimeColumn get startedAt => dateTime().nullable()();
+
+  DateTimeColumn get completedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class CourseDays extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get courseId =>
+      text().references(TrainingCourses, #id, onDelete: KeyAction.cascade)();
+
+  IntColumn get dayOrder =>
+      integer().customConstraint('NOT NULL CHECK (day_order > 0)')();
+
+  TextColumn get name => text()();
+
+  BoolColumn get isRestDay => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {courseId, dayOrder},
+  ];
+}
+
+class CourseExercises extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get courseDayId =>
+      text().references(CourseDays, #id, onDelete: KeyAction.cascade)();
+
+  TextColumn get exerciseId => text()();
+
+  // Snapshot of exercise data in JSON format.
+  TextColumn get exerciseData => text()();
+
+  IntColumn get exerciseOrder => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class CourseExerciseSets extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get courseExerciseId =>
+      text().references(CourseExercises, #id, onDelete: KeyAction.cascade)();
+
+  IntColumn get setNumber =>
+      integer().customConstraint('NOT NULL CHECK (set_number > 0)')();
+
+  RealColumn get targetWeight => real().withDefault(Constant(0.0))();
+
+  IntColumn get targetReps =>
+      integer().customConstraint('NOT NULL CHECK (target_reps >= 0)')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// ==============================
 // Database
 // ==============================
 
@@ -244,16 +327,20 @@ class UserProfiles extends Table {
     ProgramSets,
     TrainingCycle,
     ActiveWorkoutSessions,
-ActiveWorkoutExercises,
-ActiveWorkoutSets,
-UserProfiles,
+    ActiveWorkoutExercises,
+    ActiveWorkoutSets,
+    UserProfiles,
+    TrainingCourses,
+    CourseDays,
+    CourseExercises,
+    CourseExerciseSets,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -274,15 +361,21 @@ class AppDatabase extends _$AppDatabase {
         await m.alterTable(TableMigration(programSets));
         await m.alterTable(TableMigration(trainingCycle));
       }
-      if (from < 5){
-       if (from < 5) {
-  await m.createTable(activeWorkoutSessions);
-  await m.createTable(activeWorkoutExercises);
-  await m.createTable(activeWorkoutSets);
-}
+      if (from < 5) {
+        if (from < 5) {
+          await m.createTable(activeWorkoutSessions);
+          await m.createTable(activeWorkoutExercises);
+          await m.createTable(activeWorkoutSets);
+        }
       }
       if (from < 6) {
         await m.createTable(userProfiles);
+      }
+      if (from < 7) {
+        await m.createTable(trainingCourses);
+        await m.createTable(courseDays);
+        await m.createTable(courseExercises);
+        await m.createTable(courseExerciseSets);
       }
     },
     beforeOpen: (details) async {
