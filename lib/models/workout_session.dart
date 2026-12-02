@@ -1,9 +1,6 @@
 import 'workout_exercise.dart';
 
-enum WorkoutType {
-  free,
-  program,
-}
+enum WorkoutType { free, program, course }
 
 class WorkoutSession {
   final String id;
@@ -11,6 +8,8 @@ class WorkoutSession {
   final String? programName;
   final List<WorkoutExercise> exercises;
   final DateTime startTime;
+  final String? courseId;
+  final String? courseDayId;
 
   WorkoutSession({
     required this.id,
@@ -18,8 +17,10 @@ class WorkoutSession {
     this.programName,
     required List<WorkoutExercise> exercises,
     DateTime? startTime,
-  })  : exercises = List.unmodifiable(exercises),
-        startTime = startTime ?? DateTime.now();
+    this.courseId,
+    this.courseDayId,
+  }) : exercises = List.unmodifiable(exercises),
+       startTime = startTime ?? DateTime.now();
 
   bool get isCompleted =>
       exercises.isNotEmpty &&

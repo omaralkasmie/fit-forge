@@ -14,9 +14,7 @@ class ActiveWorkoutRepository {
 
   /// Saves the complete active workout as one atomic transaction.
   /// Only one active workout is allowed at a time.
-  Future<void> saveActiveWorkout({
-    required WorkoutSession session,
-  }) async {
+  Future<void> saveActiveWorkout({required WorkoutSession session}) async {
     await database.transaction(() async {
       // Remove the previous snapshot and its children.
       await database.delete(database.activeWorkoutSets).go();
@@ -32,6 +30,8 @@ class ActiveWorkoutRepository {
               type: session.type.name,
               programName: Value(session.programName),
               startTime: session.startTime,
+              courseId: Value(session.courseId),
+              courseDayId: Value(session.courseDayId),
             ),
           );
 
@@ -43,8 +43,7 @@ class ActiveWorkoutRepository {
       ) {
         final workoutExercise = session.exercises[exerciseIndex];
 
-        final workoutExerciseId =
-            '${session.id}_exercise_$exerciseIndex';
+        final workoutExerciseId = '${session.id}_exercise_$exerciseIndex';
 
         await database
             .into(database.activeWorkoutExercises)
@@ -87,29 +86,22 @@ class ActiveWorkoutRepository {
     if (sessions.isEmpty) return null;
 
     if (sessions.length > 1) {
-      throw StateError(
-        'More than one active workout was found.',
-      );
+      throw StateError('More than one active workout was found.');
     }
 
     final storedSession = sessions.single;
 
     final workoutType = WorkoutType.values.firstWhere(
       (type) => type.name == storedSession.type,
-      orElse: () => throw FormatException(
-        'Unknown workout type: ${storedSession.type}',
-      ),
+      orElse: () =>
+          throw FormatException('Unknown workout type: ${storedSession.type}'),
     );
 
     // Load exercises in their original order.
     final storedExercises =
         await (database.select(database.activeWorkoutExercises)
-              ..where(
-                (table) => table.sessionId.equals(storedSession.id),
-              )
-              ..orderBy([
-                (table) => OrderingTerm.asc(table.exerciseOrder),
-              ]))
+              ..where((table) => table.sessionId.equals(storedSession.id))
+              ..orderBy([(table) => OrderingTerm.asc(table.exerciseOrder)]))
             .get();
 
     if (storedExercises.isEmpty) {
@@ -119,22 +111,18 @@ class ActiveWorkoutRepository {
         programName: storedSession.programName,
         exercises: [],
         startTime: storedSession.startTime,
+        courseId: storedSession.courseId,
+        courseDayId: storedSession.courseDayId,
       );
     }
 
-    final exerciseIds = storedExercises
-        .map((exercise) => exercise.id)
-        .toList();
+    final exerciseIds = storedExercises.map((exercise) => exercise.id).toList();
 
     // Load all sets in one query.
     final storedSets =
         await (database.select(database.activeWorkoutSets)
-              ..where(
-                (table) => table.workoutExerciseId.isIn(exerciseIds),
-              )
-              ..orderBy([
-                (table) => OrderingTerm.asc(table.setNumber),
-              ]))
+              ..where((table) => table.workoutExerciseId.isIn(exerciseIds))
+              ..orderBy([(table) => OrderingTerm.asc(table.setNumber)]))
             .get();
 
     // Group sets by their workout exercise.
@@ -142,10 +130,7 @@ class ActiveWorkoutRepository {
 
     for (final storedSet in storedSets) {
       setsByExerciseId
-          .putIfAbsent(
-            storedSet.workoutExerciseId,
-            () => [],
-          )
+          .putIfAbsent(storedSet.workoutExerciseId, () => [])
           .add(
             WorkoutSet(
               setNumber: storedSet.setNumber,
@@ -174,6 +159,8 @@ class ActiveWorkoutRepository {
       programName: storedSession.programName,
       exercises: workoutExercises,
       startTime: storedSession.startTime,
+      courseId: storedSession.courseId,
+      courseDayId: storedSession.courseDayId,
     );
   }
 
@@ -182,32 +169,23 @@ class ActiveWorkoutRepository {
     await database.transaction(() async {
       final exerciseIds =
           await (database.select(database.activeWorkoutExercises)
-                ..where(
-                  (table) => table.sessionId.equals(sessionId),
-                ))
+                ..where((table) => table.sessionId.equals(sessionId)))
               .map((row) => row.id)
               .get();
 
       if (exerciseIds.isNotEmpty) {
-        await (database.delete(database.activeWorkoutSets)
-              ..where(
-                (table) =>
-                    table.workoutExerciseId.isIn(exerciseIds),
-              ))
-            .go();
+        await (database.delete(
+          database.activeWorkoutSets,
+        )..where((table) => table.workoutExerciseId.isIn(exerciseIds))).go();
       }
 
-      await (database.delete(database.activeWorkoutExercises)
-            ..where(
-              (table) => table.sessionId.equals(sessionId),
-            ))
-          .go();
+      await (database.delete(
+        database.activeWorkoutExercises,
+      )..where((table) => table.sessionId.equals(sessionId))).go();
 
-      await (database.delete(database.activeWorkoutSessions)
-            ..where(
-              (table) => table.id.equals(sessionId),
-            ))
-          .go();
+      await (database.delete(
+        database.activeWorkoutSessions,
+      )..where((table) => table.id.equals(sessionId))).go();
     });
   }
 }

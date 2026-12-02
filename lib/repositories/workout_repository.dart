@@ -16,10 +16,7 @@ class WorkoutRepository {
     required DateTime endTime,
   }) async {
     await database.transaction(() async {
-      await _saveWorkoutData(
-        session: session,
-        endTime: endTime,
-      );
+      await _saveWorkoutData(session: session, endTime: endTime);
     });
   }
 
@@ -30,18 +27,15 @@ class WorkoutRepository {
     required DateTime endTime,
   }) async {
     await database.transaction(() async {
-      await _saveWorkoutData(
-        session: session,
-        endTime: endTime,
-      );
+      await _saveWorkoutData(session: session, endTime: endTime);
 
       await database.delete(database.activeWorkoutSets).go();
 
       await database.delete(database.activeWorkoutExercises).go();
 
-      await (database.delete(database.activeWorkoutSessions)
-            ..where((table) => table.id.equals(session.id)))
-          .go();
+      await (database.delete(
+        database.activeWorkoutSessions,
+      )..where((table) => table.id.equals(session.id))).go();
     });
   }
 
@@ -60,6 +54,8 @@ class WorkoutRepository {
             programName: Value(session.programName),
             startTime: session.startTime,
             endTime: endTime,
+            courseId: Value(session.courseId),
+            courseDayId: Value(session.courseDayId),
           ),
         );
 
@@ -108,9 +104,7 @@ class WorkoutRepository {
   Future<List<db.WorkoutSession>> getWorkoutHistory() {
     return (database.select(
       database.workoutSessions,
-    )..orderBy([
-        (session) => OrderingTerm.desc(session.startTime),
-      ])).get();
+    )..orderBy([(session) => OrderingTerm.desc(session.startTime)])).get();
   }
 
   Future<List<WorkoutHistoryItem>> getWorkoutHistoryItems() async {
@@ -127,8 +121,7 @@ class WorkoutRepository {
     final exerciseIds = exercises.map((exercise) => exercise.id).toList();
 
     final sessionIdByExerciseId = {
-      for (final exercise in exercises)
-        exercise.id: exercise.sessionId,
+      for (final exercise in exercises) exercise.id: exercise.sessionId,
     };
 
     final exerciseCountBySession = <String, int>{};
@@ -145,10 +138,7 @@ class WorkoutRepository {
         ? []
         : await (database.select(
             database.workoutSets,
-          )..where(
-              (set) => set.workoutExerciseId.isIn(exerciseIds),
-            ))
-            .get();
+          )..where((set) => set.workoutExerciseId.isIn(exerciseIds))).get();
 
     final completedSetsBySession = <String, int>{};
     final totalWeightBySession = <String, double>{};
@@ -196,9 +186,7 @@ class WorkoutRepository {
     final exercises =
         await (database.select(database.workoutExercises)
               ..where((table) => table.sessionId.equals(sessionId))
-              ..orderBy([
-                (table) => OrderingTerm.asc(table.exerciseOrder),
-              ]))
+              ..orderBy([(table) => OrderingTerm.asc(table.exerciseOrder)]))
             .get();
 
     if (exercises.isEmpty) {
@@ -216,12 +204,8 @@ class WorkoutRepository {
 
     final sets =
         await (database.select(database.workoutSets)
-              ..where(
-                (table) => table.workoutExerciseId.isIn(exerciseIds),
-              )
-              ..orderBy([
-                (table) => OrderingTerm.asc(table.setNumber),
-              ]))
+              ..where((table) => table.workoutExerciseId.isIn(exerciseIds))
+              ..orderBy([(table) => OrderingTerm.asc(table.setNumber)]))
             .get();
 
     final setsByExerciseId = <String, List<WorkoutSetDetails>>{};

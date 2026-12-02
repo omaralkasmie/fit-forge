@@ -38,6 +38,28 @@ class $WorkoutSessionsTable extends WorkoutSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
+  @override
+  late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
+    'course_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _courseDayIdMeta = const VerificationMeta(
+    'courseDayId',
+  );
+  @override
+  late final GeneratedColumn<String> courseDayId = GeneratedColumn<String>(
+    'course_day_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startTimeMeta = const VerificationMeta(
     'startTime',
   );
@@ -65,6 +87,8 @@ class $WorkoutSessionsTable extends WorkoutSessions
     id,
     type,
     programName,
+    courseId,
+    courseDayId,
     startTime,
     endTime,
   ];
@@ -99,6 +123,21 @@ class $WorkoutSessionsTable extends WorkoutSessions
         programName.isAcceptableOrUnknown(
           data['program_name']!,
           _programNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('course_id')) {
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
+    }
+    if (data.containsKey('course_day_id')) {
+      context.handle(
+        _courseDayIdMeta,
+        courseDayId.isAcceptableOrUnknown(
+          data['course_day_id']!,
+          _courseDayIdMeta,
         ),
       );
     }
@@ -139,6 +178,14 @@ class $WorkoutSessionsTable extends WorkoutSessions
         DriftSqlType.string,
         data['${effectivePrefix}program_name'],
       ),
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      ),
+      courseDayId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_day_id'],
+      ),
       startTime: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_time'],
@@ -160,12 +207,16 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
   final String id;
   final String type;
   final String? programName;
+  final String? courseId;
+  final String? courseDayId;
   final DateTime startTime;
   final DateTime endTime;
   const WorkoutSession({
     required this.id,
     required this.type,
     this.programName,
+    this.courseId,
+    this.courseDayId,
     required this.startTime,
     required this.endTime,
   });
@@ -176,6 +227,12 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     map['type'] = Variable<String>(type);
     if (!nullToAbsent || programName != null) {
       map['program_name'] = Variable<String>(programName);
+    }
+    if (!nullToAbsent || courseId != null) {
+      map['course_id'] = Variable<String>(courseId);
+    }
+    if (!nullToAbsent || courseDayId != null) {
+      map['course_day_id'] = Variable<String>(courseDayId);
     }
     map['start_time'] = Variable<DateTime>(startTime);
     map['end_time'] = Variable<DateTime>(endTime);
@@ -189,6 +246,12 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       programName: programName == null && nullToAbsent
           ? const Value.absent()
           : Value(programName),
+      courseId: courseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(courseId),
+      courseDayId: courseDayId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(courseDayId),
       startTime: Value(startTime),
       endTime: Value(endTime),
     );
@@ -203,6 +266,8 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       id: serializer.fromJson<String>(json['id']),
       type: serializer.fromJson<String>(json['type']),
       programName: serializer.fromJson<String?>(json['programName']),
+      courseId: serializer.fromJson<String?>(json['courseId']),
+      courseDayId: serializer.fromJson<String?>(json['courseDayId']),
       startTime: serializer.fromJson<DateTime>(json['startTime']),
       endTime: serializer.fromJson<DateTime>(json['endTime']),
     );
@@ -214,6 +279,8 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       'id': serializer.toJson<String>(id),
       'type': serializer.toJson<String>(type),
       'programName': serializer.toJson<String?>(programName),
+      'courseId': serializer.toJson<String?>(courseId),
+      'courseDayId': serializer.toJson<String?>(courseDayId),
       'startTime': serializer.toJson<DateTime>(startTime),
       'endTime': serializer.toJson<DateTime>(endTime),
     };
@@ -223,12 +290,16 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     String? id,
     String? type,
     Value<String?> programName = const Value.absent(),
+    Value<String?> courseId = const Value.absent(),
+    Value<String?> courseDayId = const Value.absent(),
     DateTime? startTime,
     DateTime? endTime,
   }) => WorkoutSession(
     id: id ?? this.id,
     type: type ?? this.type,
     programName: programName.present ? programName.value : this.programName,
+    courseId: courseId.present ? courseId.value : this.courseId,
+    courseDayId: courseDayId.present ? courseDayId.value : this.courseDayId,
     startTime: startTime ?? this.startTime,
     endTime: endTime ?? this.endTime,
   );
@@ -239,6 +310,10 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       programName: data.programName.present
           ? data.programName.value
           : this.programName,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      courseDayId: data.courseDayId.present
+          ? data.courseDayId.value
+          : this.courseDayId,
       startTime: data.startTime.present ? data.startTime.value : this.startTime,
       endTime: data.endTime.present ? data.endTime.value : this.endTime,
     );
@@ -250,6 +325,8 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           ..write('id: $id, ')
           ..write('type: $type, ')
           ..write('programName: $programName, ')
+          ..write('courseId: $courseId, ')
+          ..write('courseDayId: $courseDayId, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime')
           ..write(')'))
@@ -257,7 +334,15 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
   }
 
   @override
-  int get hashCode => Object.hash(id, type, programName, startTime, endTime);
+  int get hashCode => Object.hash(
+    id,
+    type,
+    programName,
+    courseId,
+    courseDayId,
+    startTime,
+    endTime,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -265,6 +350,8 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           other.id == this.id &&
           other.type == this.type &&
           other.programName == this.programName &&
+          other.courseId == this.courseId &&
+          other.courseDayId == this.courseDayId &&
           other.startTime == this.startTime &&
           other.endTime == this.endTime);
 }
@@ -273,6 +360,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
   final Value<String> id;
   final Value<String> type;
   final Value<String?> programName;
+  final Value<String?> courseId;
+  final Value<String?> courseDayId;
   final Value<DateTime> startTime;
   final Value<DateTime> endTime;
   final Value<int> rowid;
@@ -280,6 +369,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     this.id = const Value.absent(),
     this.type = const Value.absent(),
     this.programName = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.courseDayId = const Value.absent(),
     this.startTime = const Value.absent(),
     this.endTime = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -288,6 +379,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     required String id,
     required String type,
     this.programName = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.courseDayId = const Value.absent(),
     required DateTime startTime,
     required DateTime endTime,
     this.rowid = const Value.absent(),
@@ -299,6 +392,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     Expression<String>? id,
     Expression<String>? type,
     Expression<String>? programName,
+    Expression<String>? courseId,
+    Expression<String>? courseDayId,
     Expression<DateTime>? startTime,
     Expression<DateTime>? endTime,
     Expression<int>? rowid,
@@ -307,6 +402,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
       if (id != null) 'id': id,
       if (type != null) 'type': type,
       if (programName != null) 'program_name': programName,
+      if (courseId != null) 'course_id': courseId,
+      if (courseDayId != null) 'course_day_id': courseDayId,
       if (startTime != null) 'start_time': startTime,
       if (endTime != null) 'end_time': endTime,
       if (rowid != null) 'rowid': rowid,
@@ -317,6 +414,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     Value<String>? id,
     Value<String>? type,
     Value<String?>? programName,
+    Value<String?>? courseId,
+    Value<String?>? courseDayId,
     Value<DateTime>? startTime,
     Value<DateTime>? endTime,
     Value<int>? rowid,
@@ -325,6 +424,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
       id: id ?? this.id,
       type: type ?? this.type,
       programName: programName ?? this.programName,
+      courseId: courseId ?? this.courseId,
+      courseDayId: courseDayId ?? this.courseDayId,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       rowid: rowid ?? this.rowid,
@@ -342,6 +443,12 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     }
     if (programName.present) {
       map['program_name'] = Variable<String>(programName.value);
+    }
+    if (courseId.present) {
+      map['course_id'] = Variable<String>(courseId.value);
+    }
+    if (courseDayId.present) {
+      map['course_day_id'] = Variable<String>(courseDayId.value);
     }
     if (startTime.present) {
       map['start_time'] = Variable<DateTime>(startTime.value);
@@ -361,6 +468,8 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
           ..write('id: $id, ')
           ..write('type: $type, ')
           ..write('programName: $programName, ')
+          ..write('courseId: $courseId, ')
+          ..write('courseDayId: $courseDayId, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('rowid: $rowid')
@@ -3007,6 +3116,28 @@ class $ActiveWorkoutSessionsTable extends ActiveWorkoutSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
+  @override
+  late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
+    'course_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _courseDayIdMeta = const VerificationMeta(
+    'courseDayId',
+  );
+  @override
+  late final GeneratedColumn<String> courseDayId = GeneratedColumn<String>(
+    'course_day_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startTimeMeta = const VerificationMeta(
     'startTime',
   );
@@ -3019,7 +3150,14 @@ class $ActiveWorkoutSessionsTable extends ActiveWorkoutSessions
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, type, programName, startTime];
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    programName,
+    courseId,
+    courseDayId,
+    startTime,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3054,6 +3192,21 @@ class $ActiveWorkoutSessionsTable extends ActiveWorkoutSessions
         ),
       );
     }
+    if (data.containsKey('course_id')) {
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
+    }
+    if (data.containsKey('course_day_id')) {
+      context.handle(
+        _courseDayIdMeta,
+        courseDayId.isAcceptableOrUnknown(
+          data['course_day_id']!,
+          _courseDayIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('start_time')) {
       context.handle(
         _startTimeMeta,
@@ -3083,6 +3236,14 @@ class $ActiveWorkoutSessionsTable extends ActiveWorkoutSessions
         DriftSqlType.string,
         data['${effectivePrefix}program_name'],
       ),
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_id'],
+      ),
+      courseDayId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}course_day_id'],
+      ),
       startTime: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_time'],
@@ -3101,11 +3262,15 @@ class ActiveWorkoutSession extends DataClass
   final String id;
   final String type;
   final String? programName;
+  final String? courseId;
+  final String? courseDayId;
   final DateTime startTime;
   const ActiveWorkoutSession({
     required this.id,
     required this.type,
     this.programName,
+    this.courseId,
+    this.courseDayId,
     required this.startTime,
   });
   @override
@@ -3115,6 +3280,12 @@ class ActiveWorkoutSession extends DataClass
     map['type'] = Variable<String>(type);
     if (!nullToAbsent || programName != null) {
       map['program_name'] = Variable<String>(programName);
+    }
+    if (!nullToAbsent || courseId != null) {
+      map['course_id'] = Variable<String>(courseId);
+    }
+    if (!nullToAbsent || courseDayId != null) {
+      map['course_day_id'] = Variable<String>(courseDayId);
     }
     map['start_time'] = Variable<DateTime>(startTime);
     return map;
@@ -3127,6 +3298,12 @@ class ActiveWorkoutSession extends DataClass
       programName: programName == null && nullToAbsent
           ? const Value.absent()
           : Value(programName),
+      courseId: courseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(courseId),
+      courseDayId: courseDayId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(courseDayId),
       startTime: Value(startTime),
     );
   }
@@ -3140,6 +3317,8 @@ class ActiveWorkoutSession extends DataClass
       id: serializer.fromJson<String>(json['id']),
       type: serializer.fromJson<String>(json['type']),
       programName: serializer.fromJson<String?>(json['programName']),
+      courseId: serializer.fromJson<String?>(json['courseId']),
+      courseDayId: serializer.fromJson<String?>(json['courseDayId']),
       startTime: serializer.fromJson<DateTime>(json['startTime']),
     );
   }
@@ -3150,6 +3329,8 @@ class ActiveWorkoutSession extends DataClass
       'id': serializer.toJson<String>(id),
       'type': serializer.toJson<String>(type),
       'programName': serializer.toJson<String?>(programName),
+      'courseId': serializer.toJson<String?>(courseId),
+      'courseDayId': serializer.toJson<String?>(courseDayId),
       'startTime': serializer.toJson<DateTime>(startTime),
     };
   }
@@ -3158,11 +3339,15 @@ class ActiveWorkoutSession extends DataClass
     String? id,
     String? type,
     Value<String?> programName = const Value.absent(),
+    Value<String?> courseId = const Value.absent(),
+    Value<String?> courseDayId = const Value.absent(),
     DateTime? startTime,
   }) => ActiveWorkoutSession(
     id: id ?? this.id,
     type: type ?? this.type,
     programName: programName.present ? programName.value : this.programName,
+    courseId: courseId.present ? courseId.value : this.courseId,
+    courseDayId: courseDayId.present ? courseDayId.value : this.courseDayId,
     startTime: startTime ?? this.startTime,
   );
   ActiveWorkoutSession copyWithCompanion(ActiveWorkoutSessionsCompanion data) {
@@ -3172,6 +3357,10 @@ class ActiveWorkoutSession extends DataClass
       programName: data.programName.present
           ? data.programName.value
           : this.programName,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      courseDayId: data.courseDayId.present
+          ? data.courseDayId.value
+          : this.courseDayId,
       startTime: data.startTime.present ? data.startTime.value : this.startTime,
     );
   }
@@ -3182,13 +3371,16 @@ class ActiveWorkoutSession extends DataClass
           ..write('id: $id, ')
           ..write('type: $type, ')
           ..write('programName: $programName, ')
+          ..write('courseId: $courseId, ')
+          ..write('courseDayId: $courseDayId, ')
           ..write('startTime: $startTime')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, type, programName, startTime);
+  int get hashCode =>
+      Object.hash(id, type, programName, courseId, courseDayId, startTime);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3196,6 +3388,8 @@ class ActiveWorkoutSession extends DataClass
           other.id == this.id &&
           other.type == this.type &&
           other.programName == this.programName &&
+          other.courseId == this.courseId &&
+          other.courseDayId == this.courseDayId &&
           other.startTime == this.startTime);
 }
 
@@ -3204,12 +3398,16 @@ class ActiveWorkoutSessionsCompanion
   final Value<String> id;
   final Value<String> type;
   final Value<String?> programName;
+  final Value<String?> courseId;
+  final Value<String?> courseDayId;
   final Value<DateTime> startTime;
   final Value<int> rowid;
   const ActiveWorkoutSessionsCompanion({
     this.id = const Value.absent(),
     this.type = const Value.absent(),
     this.programName = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.courseDayId = const Value.absent(),
     this.startTime = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3217,6 +3415,8 @@ class ActiveWorkoutSessionsCompanion
     required String id,
     required String type,
     this.programName = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.courseDayId = const Value.absent(),
     required DateTime startTime,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3226,6 +3426,8 @@ class ActiveWorkoutSessionsCompanion
     Expression<String>? id,
     Expression<String>? type,
     Expression<String>? programName,
+    Expression<String>? courseId,
+    Expression<String>? courseDayId,
     Expression<DateTime>? startTime,
     Expression<int>? rowid,
   }) {
@@ -3233,6 +3435,8 @@ class ActiveWorkoutSessionsCompanion
       if (id != null) 'id': id,
       if (type != null) 'type': type,
       if (programName != null) 'program_name': programName,
+      if (courseId != null) 'course_id': courseId,
+      if (courseDayId != null) 'course_day_id': courseDayId,
       if (startTime != null) 'start_time': startTime,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3242,6 +3446,8 @@ class ActiveWorkoutSessionsCompanion
     Value<String>? id,
     Value<String>? type,
     Value<String?>? programName,
+    Value<String?>? courseId,
+    Value<String?>? courseDayId,
     Value<DateTime>? startTime,
     Value<int>? rowid,
   }) {
@@ -3249,6 +3455,8 @@ class ActiveWorkoutSessionsCompanion
       id: id ?? this.id,
       type: type ?? this.type,
       programName: programName ?? this.programName,
+      courseId: courseId ?? this.courseId,
+      courseDayId: courseDayId ?? this.courseDayId,
       startTime: startTime ?? this.startTime,
       rowid: rowid ?? this.rowid,
     );
@@ -3266,6 +3474,12 @@ class ActiveWorkoutSessionsCompanion
     if (programName.present) {
       map['program_name'] = Variable<String>(programName.value);
     }
+    if (courseId.present) {
+      map['course_id'] = Variable<String>(courseId.value);
+    }
+    if (courseDayId.present) {
+      map['course_day_id'] = Variable<String>(courseDayId.value);
+    }
     if (startTime.present) {
       map['start_time'] = Variable<DateTime>(startTime.value);
     }
@@ -3281,6 +3495,8 @@ class ActiveWorkoutSessionsCompanion
           ..write('id: $id, ')
           ..write('type: $type, ')
           ..write('programName: $programName, ')
+          ..write('courseId: $courseId, ')
+          ..write('courseDayId: $courseDayId, ')
           ..write('startTime: $startTime, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6384,6 +6600,8 @@ typedef $$WorkoutSessionsTableCreateCompanionBuilder =
       required String id,
       required String type,
       Value<String?> programName,
+      Value<String?> courseId,
+      Value<String?> courseDayId,
       required DateTime startTime,
       required DateTime endTime,
       Value<int> rowid,
@@ -6393,6 +6611,8 @@ typedef $$WorkoutSessionsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> type,
       Value<String?> programName,
+      Value<String?> courseId,
+      Value<String?> courseDayId,
       Value<DateTime> startTime,
       Value<DateTime> endTime,
       Value<int> rowid,
@@ -6449,6 +6669,16 @@ class $$WorkoutSessionsTableFilterComposer
 
   ColumnFilters<String> get programName => $composableBuilder(
     column: $table.programName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get courseDayId => $composableBuilder(
+    column: $table.courseDayId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6512,6 +6742,16 @@ class $$WorkoutSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get courseDayId => $composableBuilder(
+    column: $table.courseDayId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get startTime => $composableBuilder(
     column: $table.startTime,
     builder: (column) => ColumnOrderings(column),
@@ -6540,6 +6780,14 @@ class $$WorkoutSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get programName => $composableBuilder(
     column: $table.programName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => column);
+
+  GeneratedColumn<String> get courseDayId => $composableBuilder(
+    column: $table.courseDayId,
     builder: (column) => column,
   );
 
@@ -6608,6 +6856,8 @@ class $$WorkoutSessionsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String?> programName = const Value.absent(),
+                Value<String?> courseId = const Value.absent(),
+                Value<String?> courseDayId = const Value.absent(),
                 Value<DateTime> startTime = const Value.absent(),
                 Value<DateTime> endTime = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6615,6 +6865,8 @@ class $$WorkoutSessionsTableTableManager
                 id: id,
                 type: type,
                 programName: programName,
+                courseId: courseId,
+                courseDayId: courseDayId,
                 startTime: startTime,
                 endTime: endTime,
                 rowid: rowid,
@@ -6624,6 +6876,8 @@ class $$WorkoutSessionsTableTableManager
                 required String id,
                 required String type,
                 Value<String?> programName = const Value.absent(),
+                Value<String?> courseId = const Value.absent(),
+                Value<String?> courseDayId = const Value.absent(),
                 required DateTime startTime,
                 required DateTime endTime,
                 Value<int> rowid = const Value.absent(),
@@ -6631,6 +6885,8 @@ class $$WorkoutSessionsTableTableManager
                 id: id,
                 type: type,
                 programName: programName,
+                courseId: courseId,
+                courseDayId: courseDayId,
                 startTime: startTime,
                 endTime: endTime,
                 rowid: rowid,
@@ -8846,6 +9102,8 @@ typedef $$ActiveWorkoutSessionsTableCreateCompanionBuilder =
       required String id,
       required String type,
       Value<String?> programName,
+      Value<String?> courseId,
+      Value<String?> courseDayId,
       required DateTime startTime,
       Value<int> rowid,
     });
@@ -8854,6 +9112,8 @@ typedef $$ActiveWorkoutSessionsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> type,
       Value<String?> programName,
+      Value<String?> courseId,
+      Value<String?> courseDayId,
       Value<DateTime> startTime,
       Value<int> rowid,
     });
@@ -8922,6 +9182,16 @@ class $$ActiveWorkoutSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get courseDayId => $composableBuilder(
+    column: $table.courseDayId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get startTime => $composableBuilder(
     column: $table.startTime,
     builder: (column) => ColumnFilters(column),
@@ -8978,6 +9248,16 @@ class $$ActiveWorkoutSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get courseId => $composableBuilder(
+    column: $table.courseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get courseDayId => $composableBuilder(
+    column: $table.courseDayId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get startTime => $composableBuilder(
     column: $table.startTime,
     builder: (column) => ColumnOrderings(column),
@@ -9001,6 +9281,14 @@ class $$ActiveWorkoutSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get programName => $composableBuilder(
     column: $table.programName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => column);
+
+  GeneratedColumn<String> get courseDayId => $composableBuilder(
+    column: $table.courseDayId,
     builder: (column) => column,
   );
 
@@ -9076,12 +9364,16 @@ class $$ActiveWorkoutSessionsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String?> programName = const Value.absent(),
+                Value<String?> courseId = const Value.absent(),
+                Value<String?> courseDayId = const Value.absent(),
                 Value<DateTime> startTime = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActiveWorkoutSessionsCompanion(
                 id: id,
                 type: type,
                 programName: programName,
+                courseId: courseId,
+                courseDayId: courseDayId,
                 startTime: startTime,
                 rowid: rowid,
               ),
@@ -9090,12 +9382,16 @@ class $$ActiveWorkoutSessionsTableTableManager
                 required String id,
                 required String type,
                 Value<String?> programName = const Value.absent(),
+                Value<String?> courseId = const Value.absent(),
+                Value<String?> courseDayId = const Value.absent(),
                 required DateTime startTime,
                 Value<int> rowid = const Value.absent(),
               }) => ActiveWorkoutSessionsCompanion.insert(
                 id: id,
                 type: type,
                 programName: programName,
+                courseId: courseId,
+                courseDayId: courseDayId,
                 startTime: startTime,
                 rowid: rowid,
               ),

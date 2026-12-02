@@ -86,28 +86,53 @@ class _CoursesScreenState extends State<CoursesScreen> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF15182F),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            course.name,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          context.push(AppRouter.courseDetails, extra: course);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.fitness_center,
+                color: Color(0xFF9B5CFF),
+                size: 28,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      course.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'المدة: ${course.durationDays} يوم',
+                      style: const TextStyle(color: Colors.white54),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios,
+                color: Colors.white54,
+                size: 16,
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'المدة: ${course.durationDays} يوم',
-            style: const TextStyle(color: Colors.white54),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -157,6 +182,40 @@ class _CoursesScreenState extends State<CoursesScreen> {
     );
   }
 
+  Widget _buildNoCoursesState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.fitness_center,
+              size: 72,
+              color: const Color(0xFF9B5CFF).withValues(alpha: 0.7),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'لا توجد كورسات تدريبية',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'أنشئ كورسك الأول ونظّم أيام تمارينك وراحتك',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white54, fontSize: 14),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final courseManager = CourseScope.of(context);
@@ -178,6 +237,10 @@ class _CoursesScreenState extends State<CoursesScreen> {
             return const Center(
               child: CircularProgressIndicator(color: Color(0xFF9B5CFF)),
             );
+          }
+
+          if (courseManager.courses.isEmpty) {
+            return _buildNoCoursesState();
           }
 
           return SingleChildScrollView(

@@ -14,6 +14,10 @@ class WorkoutSessions extends Table {
 
   TextColumn get programName => text().nullable()();
 
+  TextColumn get courseId => text().nullable()();
+
+TextColumn get courseDayId => text().nullable()();
+
   DateTimeColumn get startTime => dateTime()();
 
   DateTimeColumn get endTime => dateTime()();
@@ -75,6 +79,10 @@ class ActiveWorkoutSessions extends Table {
   TextColumn get type => text()();
 
   TextColumn get programName => text().nullable()();
+
+  TextColumn get courseId => text().nullable()();
+
+TextColumn get courseDayId => text().nullable()();
 
   DateTimeColumn get startTime => dateTime()();
 
@@ -340,7 +348,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -376,6 +384,19 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(courseDays);
         await m.createTable(courseExercises);
         await m.createTable(courseExerciseSets);
+      }
+      if (from < 8) {
+        await m.addColumn(workoutSessions, workoutSessions.courseId);
+        await m.addColumn(workoutSessions, workoutSessions.courseDayId);
+
+        await m.addColumn(
+            activeWorkoutSessions,
+            activeWorkoutSessions.courseId,
+        );
+       await m.addColumn(
+            activeWorkoutSessions,
+            activeWorkoutSessions.courseDayId,
+        );
       }
     },
     beforeOpen: (details) async {

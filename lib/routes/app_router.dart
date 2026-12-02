@@ -28,6 +28,8 @@ import '../screens/program_details_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/courses_screen.dart';
 import '../screens/create_course_screen.dart';
+import '../models/training_course.dart';
+import '../screens/course_details_screen.dart';
 
 class AppRouter {
   static const login = '/login';
@@ -54,6 +56,8 @@ class AppRouter {
   static const editProfile = '/edit-profile';
   static const courses = '/courses';
   static const createCourse = '/create-course';
+  static const courseDetails = '/course-details';
+
 }
 
 final appRouter = GoRouter(
@@ -224,5 +228,13 @@ final appRouter = GoRouter(
       path: AppRouter.createCourse,
       builder: (context, state) => const CreateCourseScreen(),
     ),
+    GoRoute(
+  path: AppRouter.courseDetails,
+  builder: (context, state) {
+    final course = state.extra as TrainingCourse;
+
+    return CourseDetailsScreen(course: course);
+  },
+),
   ],
 );
