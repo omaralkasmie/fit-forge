@@ -7,6 +7,7 @@ import '../models/workout_set.dart';
 import '../routes/app_router.dart';
 import '../services/workout_manager.dart';
 import '../services/workout_scope.dart';
+import '../models/workout_session.dart';
 
 const Color _bgColor = Color(0xFF0B0B16);
 const Color _cardColor = Color(0xFF15182F);
@@ -76,14 +77,25 @@ class ActiveWorkoutScreen extends StatelessWidget {
                 itemCount: session.exercises.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 16),
                 itemBuilder: (context, index) {
-                  return _ExerciseWorkoutCard(
-                    workoutExercise: session.exercises[index],
-                    exerciseIndex: index,
-                    manager: manager,
-                    isArabic: isArabic,
-                    l10n: l10n,
-                  );
-                },
+  final workoutExercise = session.exercises[index];
+
+  if (session.type == WorkoutType.course) {
+    return _CourseExerciseCard(
+      workoutExercise: workoutExercise,
+      exerciseIndex: index,
+      manager: manager,
+      isArabic: isArabic,
+    );
+  }
+
+  return _ExerciseWorkoutCard(
+    workoutExercise: workoutExercise,
+    exerciseIndex: index,
+    manager: manager,
+    isArabic: isArabic,
+    l10n: l10n,
+  );
+},
               ),
             ),
             Padding(
@@ -190,6 +202,144 @@ class ActiveWorkoutScreen extends StatelessWidget {
               minHeight: 9,
               backgroundColor: Colors.white24,
               valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+class _CourseExerciseCard extends StatelessWidget {
+  final WorkoutExercise workoutExercise;
+  final int exerciseIndex;
+  final WorkoutManager manager;
+  final bool isArabic;
+
+  const _CourseExerciseCard({
+    required this.workoutExercise,
+    required this.exerciseIndex,
+    required this.manager,
+    required this.isArabic,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final exercise = workoutExercise.exercise;
+    final isCompleted = workoutExercise.isCompleted;
+
+    final totalSets = workoutExercise.sets.length;
+
+    final totalReps = workoutExercise.sets.fold<int>(
+      0,
+      (total, set) => total + set.reps,
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isCompleted
+            ? _greenColor.withValues(alpha: 0.10)
+            : _cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isCompleted ? _greenColor : Colors.white12,
+          width: isCompleted ? 1.5 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  exercise.nameFor(isArabic),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Icon(
+                isCompleted
+                    ? Icons.check_circle
+                    : Icons.fitness_center,
+                color: isCompleted ? _greenColor : _pinkColor,
+                size: 26,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          Row(
+            children: [
+              const Icon(
+                Icons.repeat_rounded,
+                color: _purpleColor,
+                size: 21,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                isArabic
+                    ? '$totalSets مجموعات × $totalReps تكرار'
+                    : '$totalSets sets × $totalReps reps',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: isCompleted
+                  ? null
+                  : () {
+                      final success = manager.completeCourseExercise(
+                        exerciseIndex: exerciseIndex,
+                      );
+
+                      if (!success) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isArabic
+                                  ? 'تعذر إكمال التمرين'
+                                  : 'Could not complete exercise',
+                            ),
+                            backgroundColor: Colors.redAccent,
+                          ),
+                        );
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isCompleted
+                    ? _greenColor.withValues(alpha: 0.25)
+                    : _purpleColor,
+                disabledBackgroundColor:
+                    _greenColor.withValues(alpha: 0.25),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                isCompleted
+                    ? (isArabic ? 'تم إكمال التمرين' : 'Exercise completed')
+                    : (isArabic ? 'أنهيت التمرين' : 'Complete exercise'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
             ),
           ),
         ],

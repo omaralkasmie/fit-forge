@@ -13,6 +13,8 @@ import '../models/training_cycle_progress.dart';
 import '../models/program_exercise.dart';
 import '../models/workout_set.dart';
 import '../repositories/active_workout_repository.dart';
+import '../models/course_day.dart';
+import '../utils/exercise_json_mapper.dart';
 
 class WorkoutManager extends ChangeNotifier {
   final WorkoutRepository _workoutRepository;
@@ -139,6 +141,62 @@ class WorkoutManager extends ChangeNotifier {
     }
 
     return total;
+  }
+
+  Future<List<WorkoutHistoryItem>> getWorkoutHistoryItems() {
+    return _workoutRepository.getWorkoutHistoryItems();
+  }
+
+  void startCourseWorkout({
+    required String courseId,
+    required CourseDay courseDay,
+  }) {
+    if (!_isReady || _isFinishingWorkout || _isCancellingWorkout) return;
+    if (courseDay.isRestDay || courseDay.exercises.isEmpty) return;
+    if (_session != null) return;
+
+    final sortedExercises = [...courseDay.exercises]
+      ..sort((a, b) => a.exerciseOrder.compareTo(b.exerciseOrder));
+
+    final workoutExercises = <WorkoutExercise>[];
+
+    for (final courseExercise in sortedExercises) {
+      final exercise = ExerciseJsonMapper.decode(courseExercise.exerciseData);
+
+      if (exercise.id != courseExercise.exerciseId) return;
+      if (courseExercise.sets.isEmpty) return;
+
+      final sets = [...courseExercise.sets]
+        ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
+
+      workoutExercises.add(
+        WorkoutExercise(
+          exercise: exercise,
+          sets: sets.map((set) {
+            return WorkoutSet(
+              setNumber: set.setNumber,
+              weight: set.targetWeight,
+              reps: set.targetReps,
+            );
+          }).toList(),
+        ),
+      );
+    }
+
+    _completedSession = null;
+    _workoutEndTime = null;
+
+    _session = WorkoutSession(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      type: WorkoutType.course,
+      exercises: workoutExercises,
+      courseId: courseId,
+      courseDayId: courseDay.id,
+    );
+
+    _saveActiveWorkout();
+
+    notifyListeners();
   }
 
   void startFreeWorkout(List<Exercise> exercises) {
@@ -329,6 +387,44 @@ class WorkoutManager extends ChangeNotifier {
     return true;
   }
 
+  bool completeCourseExercise({required int exerciseIndex}) {
+    if (_isFinishingWorkout || _isCancellingWorkout) {
+      return false;
+    }
+
+    final currentSession = _session;
+
+    if (currentSession == null ||
+        currentSession.type != WorkoutType.course ||
+        currentSession.courseId == null ||
+        currentSession.courseDayId == null) {
+      return false;
+    }
+
+    final workoutExercise = _getExercise(exerciseIndex);
+
+    if (workoutExercise == null || workoutExercise.sets.isEmpty) {
+      return false;
+    }
+
+    if (workoutExercise.isCompleted) return false;
+
+    for (final set in workoutExercise.sets) {
+      if (set.reps <= 0 || !set.weight.isFinite || set.weight < 0) {
+        return false;
+      }
+    }
+
+    for (final set in workoutExercise.sets) {
+      set.isCompleted = true;
+    }
+
+    _saveActiveWorkout();
+    notifyListeners();
+
+    return true;
+  }
+
   WorkoutExercise? _getExercise(int index) {
     if (_session == null) return null;
 
@@ -348,6 +444,8 @@ class WorkoutManager extends ChangeNotifier {
       programName: current.programName,
       exercises: exercises,
       startTime: current.startTime,
+      courseId: current.courseId,
+      courseDayId: current.courseDayId,
     );
 
     _saveActiveWorkout();

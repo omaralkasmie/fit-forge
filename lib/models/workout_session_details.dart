@@ -2,6 +2,8 @@ class WorkoutSessionDetails {
   final String id;
   final String type;
   final String? programName;
+  final String? courseId;
+  final String? courseDayId;
   final DateTime startTime;
   final DateTime endTime;
   final List<WorkoutExerciseDetails> exercises;
@@ -10,6 +12,8 @@ class WorkoutSessionDetails {
     required this.id,
     required this.type,
     this.programName,
+    this.courseId,
+    this.courseDayId,
     required this.startTime,
     required this.endTime,
     required this.exercises,
@@ -17,15 +21,13 @@ class WorkoutSessionDetails {
 
   Duration get duration => endTime.difference(startTime);
 
-  int get completedSets => exercises.fold(
-        0,
-        (total, exercise) => total + exercise.completedSets,
-      );
+  int get completedSets =>
+      exercises.fold(0, (total, exercise) => total + exercise.completedSets);
 
   double get totalWeightLifted => exercises.fold(
-        0,
-        (total, exercise) => total + exercise.totalWeightLifted,
-      );
+    0,
+    (total, exercise) => total + exercise.totalWeightLifted,
+  );
 }
 
 class WorkoutExerciseDetails {
@@ -49,8 +51,7 @@ class WorkoutExerciseDetails {
     required this.sets,
   });
 
-  int get completedSets =>
-      sets.where((set) => set.isCompleted).length;
+  int get completedSets => sets.where((set) => set.isCompleted).length;
 
   double get totalWeightLifted => sets
       .where((set) => set.isCompleted)

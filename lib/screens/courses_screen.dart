@@ -30,54 +30,70 @@ class _CoursesScreenState extends State<CoursesScreen> {
   }
 
   Widget _buildActiveCourseCard(TrainingCourse course) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF15182F),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF9B5CFF).withValues(alpha: 0.5),
+    return _AnimatedGlow(
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: const Color(0xFF15182F),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: const Color(0xFF9B5CFF).withValues(alpha: 0.5),
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.fitness_center, color: Color(0xFF9B5CFF)),
-              SizedBox(width: 10),
-              Text(
-                'الكورس النشط',
-                style: TextStyle(
-                  color: Color(0xFF9B5CFF),
-                  fontWeight: FontWeight.bold,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            context.push(AppRouter.courseDetails, extra: course);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.fitness_center, color: Color(0xFF9B5CFF)),
+                    SizedBox(width: 10),
+                    Text(
+                      'الكورس النشط',
+                      style: TextStyle(
+                        color: Color(0xFF9B5CFF),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Spacer(),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: Colors.white54,
+                      size: 16,
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            course.name,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+                const SizedBox(height: 14),
+                Text(
+                  course.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'مدة الكورس: ${course.durationDays} يوم',
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                if (course.startedAt != null) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    'تاريخ البدء: ${course.startedAt!.day}/${course.startedAt!.month}/${course.startedAt!.year}',
+                    style: const TextStyle(color: Colors.white54),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'مدة الكورس: ${course.durationDays} يوم',
-            style: const TextStyle(color: Colors.white70),
-          ),
-          if (course.startedAt != null) ...[
-            const SizedBox(height: 5),
-            Text(
-              'تاريخ البدء: ${course.startedAt!.day}/${course.startedAt!.month}/${course.startedAt!.year}',
-              style: const TextStyle(color: Colors.white54),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -285,6 +301,69 @@ class _CoursesScreenState extends State<CoursesScreen> {
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
+    );
+  }
+}
+
+class _AnimatedGlow extends StatefulWidget {
+  final Widget child;
+
+  const _AnimatedGlow({required this.child});
+
+  @override
+  State<_AnimatedGlow> createState() => _AnimatedGlowState();
+}
+
+class _AnimatedGlowState extends State<_AnimatedGlow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  late final Animation<double> _glowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
+
+    _glowAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _glowAnimation,
+      child: widget.child,
+      builder: (context, child) {
+        final value = _glowAnimation.value;
+
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF9B5CFF)
+                    .withValues(alpha: 0.12 + (value * 0.25)),
+                blurRadius: 8 + (value * 18),
+                spreadRadius: value * 2,
+              ),
+            ],
+          ),
+          child: child,
+        );
+      },
     );
   }
 }
