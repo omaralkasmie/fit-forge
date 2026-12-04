@@ -16,7 +16,7 @@ class WorkoutSessions extends Table {
 
   TextColumn get courseId => text().nullable()();
 
-TextColumn get courseDayId => text().nullable()();
+  TextColumn get courseDayId => text().nullable()();
 
   DateTimeColumn get startTime => dateTime()();
 
@@ -82,7 +82,7 @@ class ActiveWorkoutSessions extends Table {
 
   TextColumn get courseId => text().nullable()();
 
-TextColumn get courseDayId => text().nullable()();
+  TextColumn get courseDayId => text().nullable()();
 
   DateTimeColumn get startTime => dateTime()();
 
@@ -389,14 +389,16 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(workoutSessions, workoutSessions.courseId);
         await m.addColumn(workoutSessions, workoutSessions.courseDayId);
 
-        await m.addColumn(
+        if (from >= 5) {
+          await m.addColumn(
             activeWorkoutSessions,
             activeWorkoutSessions.courseId,
-        );
-       await m.addColumn(
+          );
+          await m.addColumn(
             activeWorkoutSessions,
             activeWorkoutSessions.courseDayId,
-        );
+          );
+        }
       }
     },
     beforeOpen: (details) async {

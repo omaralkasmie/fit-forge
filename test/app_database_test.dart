@@ -184,8 +184,35 @@ void main() {
             );
 
         // 3. محاكاة قاعدة بيانات الإصدار الثاني.
-        await upgradeDatabase.customStatement('DROP TABLE training_cycle');
+        // 3. محاكاة مخطط الإصدار الثاني.
 
+        // حذف جداول الإصدارات من 5 إلى 7، مع مراعاة العلاقات الخارجية.
+        await upgradeDatabase.customStatement('DROP TABLE active_workout_sets');
+        await upgradeDatabase.customStatement(
+          'DROP TABLE active_workout_exercises',
+        );
+        await upgradeDatabase.customStatement(
+          'DROP TABLE active_workout_sessions',
+        );
+
+        await upgradeDatabase.customStatement('DROP TABLE user_profiles');
+
+        await upgradeDatabase.customStatement(
+          'DROP TABLE course_exercise_sets',
+        );
+        await upgradeDatabase.customStatement('DROP TABLE course_exercises');
+        await upgradeDatabase.customStatement('DROP TABLE course_days');
+        await upgradeDatabase.customStatement('DROP TABLE training_courses');
+
+        // حذف أعمدة الإصدار الثامن.
+        await upgradeDatabase.customStatement(
+          'ALTER TABLE workout_sessions DROP COLUMN course_id',
+        );
+        await upgradeDatabase.customStatement(
+          'ALTER TABLE workout_sessions DROP COLUMN course_day_id',
+        );
+
+        // تعيين إصدار قاعدة البيانات إلى 2.
         await upgradeDatabase.customStatement('PRAGMA user_version = 2');
 
         // 4. إغلاق قاعدة البيانات القديمة.
@@ -251,18 +278,40 @@ void main() {
     try {
       testDatabase = AppDatabase(NativeDatabase(databaseFile));
 
-      // محاكاة قاعدة بيانات الإصدار الأول.
+      // محاكاة مخطط الإصدار الأول.
+
+      // حذف جداول الإصدارات من 2 إلى 7.
       await testDatabase.customStatement('DROP TABLE program_sets');
       await testDatabase.customStatement('DROP TABLE program_exercises');
       await testDatabase.customStatement('DROP TABLE training_programs');
       await testDatabase.customStatement('DROP TABLE training_cycle');
 
+      await testDatabase.customStatement('DROP TABLE active_workout_sets');
+      await testDatabase.customStatement('DROP TABLE active_workout_exercises');
+      await testDatabase.customStatement('DROP TABLE active_workout_sessions');
+
+      await testDatabase.customStatement('DROP TABLE user_profiles');
+
+      await testDatabase.customStatement('DROP TABLE course_exercise_sets');
+      await testDatabase.customStatement('DROP TABLE course_exercises');
+      await testDatabase.customStatement('DROP TABLE course_days');
+      await testDatabase.customStatement('DROP TABLE training_courses');
+
+      // حذف أعمدة الإصدار الثامن.
+      await testDatabase.customStatement(
+        'ALTER TABLE workout_sessions DROP COLUMN course_id',
+      );
+      await testDatabase.customStatement(
+        'ALTER TABLE workout_sessions DROP COLUMN course_day_id',
+      );
+
       await testDatabase.customStatement('PRAGMA user_version = 1');
 
+      // إغلاق قاعدة الإصدار الأول.
       await testDatabase.close();
       testDatabase = null;
 
-      // فتح قاعدة البيانات لتشغيل الترحيلات.
+      // فتحها لتشغيل الترحيل من 1 إلى 3.
       testDatabase = AppDatabase(NativeDatabase(databaseFile));
 
       final tables = await testDatabase
@@ -410,6 +459,27 @@ void main() {
       // محاكاة الإصدار الثالث.
       await testDatabase.customStatement('PRAGMA user_version = 3');
 
+      // حذف جداول الإصدار الخامس.
+      await testDatabase.customStatement('DROP TABLE active_workout_sets');
+      await testDatabase.customStatement('DROP TABLE active_workout_exercises');
+      await testDatabase.customStatement('DROP TABLE active_workout_sessions');
+
+      // حذف جدول الإصدار السادس.
+      await testDatabase.customStatement('DROP TABLE user_profiles');
+
+      // حذف جداول الإصدار السابع.
+      await testDatabase.customStatement('DROP TABLE course_exercise_sets');
+      await testDatabase.customStatement('DROP TABLE course_exercises');
+      await testDatabase.customStatement('DROP TABLE course_days');
+      await testDatabase.customStatement('DROP TABLE training_courses');
+
+      // حذف أعمدة الإصدار الثامن.
+      await testDatabase.customStatement(
+        'ALTER TABLE workout_sessions DROP COLUMN course_id',
+      );
+      await testDatabase.customStatement(
+        'ALTER TABLE workout_sessions DROP COLUMN course_day_id',
+      );
       await testDatabase.close();
       testDatabase = null;
 
@@ -458,6 +528,107 @@ void main() {
       await tempDirectory.delete(recursive: true);
     }
   });
+
+  test(
+    'migrates database from version 7 to 8 without losing sessions',
+    () async {
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'fitforge_v7_migration_',
+      );
+
+      final databaseFile = File(
+        '${tempDirectory.path}${Platform.pathSeparator}test.sqlite',
+      );
+
+      AppDatabase? testDatabase;
+
+      try {
+        // إنشاء قاعدة البيانات وتجهيز بيانات الإصدار السابق.
+        testDatabase = AppDatabase(NativeDatabase(databaseFile));
+
+        await testDatabase
+            .into(testDatabase.workoutSessions)
+            .insert(
+              WorkoutSessionsCompanion.insert(
+                id: 'legacy_session',
+                type: 'free',
+                startTime: DateTime(2026, 1, 1, 10),
+                endTime: DateTime(2026, 1, 1, 11),
+              ),
+            );
+
+        await testDatabase
+            .into(testDatabase.activeWorkoutSessions)
+            .insert(
+              ActiveWorkoutSessionsCompanion.insert(
+                id: 'legacy_active_session',
+                type: 'free',
+                startTime: DateTime(2026, 1, 1, 10),
+              ),
+            );
+
+        // محاكاة مخطط الإصدار 7 بحذف أعمدة الإصدار 8.
+        await testDatabase.customStatement(
+          'ALTER TABLE workout_sessions DROP COLUMN course_id',
+        );
+        await testDatabase.customStatement(
+          'ALTER TABLE workout_sessions DROP COLUMN course_day_id',
+        );
+
+        await testDatabase.customStatement(
+          'ALTER TABLE active_workout_sessions DROP COLUMN course_id',
+        );
+        await testDatabase.customStatement(
+          'ALTER TABLE active_workout_sessions DROP COLUMN course_day_id',
+        );
+
+        await testDatabase.customStatement('PRAGMA user_version = 7');
+
+        // إغلاق قاعدة الإصدار 7.
+        await testDatabase.close();
+        testDatabase = null;
+
+        // فتحها مجدداً لتشغيل الترقية إلى الإصدار 8.
+        testDatabase = AppDatabase(NativeDatabase(databaseFile));
+
+        final sessions = await testDatabase
+            .select(testDatabase.workoutSessions)
+            .get();
+
+        final activeSessions = await testDatabase
+            .select(testDatabase.activeWorkoutSessions)
+            .get();
+
+        expect(sessions, hasLength(1));
+        expect(sessions.first.id, 'legacy_session');
+        expect(sessions.first.courseId == null, isTrue);
+        expect(sessions.first.courseDayId == null, isTrue);
+
+        expect(activeSessions, hasLength(1));
+        expect(activeSessions.first.id, 'legacy_active_session');
+        expect(activeSessions.first.courseId == null, isTrue);
+        expect(activeSessions.first.courseDayId == null, isTrue);
+
+        // التأكد من إضافة الأعمدة الأربعة.
+        for (final table in ['workout_sessions', 'active_workout_sessions']) {
+          final columns = await testDatabase
+              .customSelect('PRAGMA table_info($table)')
+              .get();
+
+          final columnNames = columns
+              .map((row) => row.data['name'] as String)
+              .toSet();
+
+          expect(columnNames, contains('course_id'));
+          expect(columnNames, contains('course_day_id'));
+        }
+      } finally {
+        await testDatabase?.close();
+        await tempDirectory.delete(recursive: true);
+      }
+    },
+  );
+
   test('rejects invalid values using database CHECK constraints', () async {
     // إنشاء جلسة وتمرين لاستخدامهما في اختبار WorkoutSets.
     await database
