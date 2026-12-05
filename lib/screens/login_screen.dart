@@ -4,13 +4,53 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../routes/app_router.dart';
 
-class LoginScreen extends StatelessWidget {
+import '../services/auth_scope.dart';
+
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    final authManager = AuthScope.of(context);
+
+    final success = await authManager.signIn(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      context.go(AppRouter.home);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authManager.errorMessage ?? 'تعذّر تسجيل الدخول'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final authManager = AuthScope.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -45,10 +85,7 @@ class LoginScreen extends StatelessWidget {
                 Text(
                   l10n.tagline,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(color: Colors.white60, fontSize: 16),
                 ),
 
                 const SizedBox(height: 40),
@@ -80,6 +117,7 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 TextField(
+                  controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(
@@ -88,9 +126,7 @@ class LoginScreen extends StatelessWidget {
                     filled: true,
                     fillColor: const Color(0xFF171722),
                     border: const OutlineInputBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(14),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                   ),
                 ),
@@ -105,6 +141,7 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 TextField(
+                  controller: _passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: l10n.passwordHint,
@@ -112,9 +149,7 @@ class LoginScreen extends StatelessWidget {
                     filled: true,
                     fillColor: const Color(0xFF171722),
                     border: const OutlineInputBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(14),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                   ),
                 ),
@@ -124,9 +159,7 @@ class LoginScreen extends StatelessWidget {
                 SizedBox(
                   height: 54,
                   child: FilledButton(
-                    onPressed: () {
-                      context.go(AppRouter.home);
-                    },
+                    onPressed: authManager.isLoading ? null : _login,
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF9B5CFF),
                       foregroundColor: Colors.white,
@@ -134,13 +167,22 @@ class LoginScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
-                      l10n.login,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: authManager.isLoading
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            l10n.login,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
 

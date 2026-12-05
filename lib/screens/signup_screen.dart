@@ -3,9 +3,29 @@ import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
 import '../routes/app_router.dart';
+import '../services/auth_scope.dart';
 
-class SignupScreen extends StatelessWidget {
+class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
+
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,12 +69,10 @@ class SignupScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
 
-                Text(
-                  l10n.fullName,
-                  textAlign: TextAlign.right,
-                ),
+                Text(l10n.fullName, textAlign: TextAlign.right),
                 const SizedBox(height: 8),
                 TextField(
+                  controller: _nameController,
                   textDirection: TextDirection.rtl,
                   decoration: InputDecoration(
                     hintText: l10n.fullNameHint,
@@ -68,12 +86,10 @@ class SignupScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                Text(
-                  l10n.email,
-                  textAlign: TextAlign.right,
-                ),
+                Text(l10n.email, textAlign: TextAlign.right),
                 const SizedBox(height: 8),
                 TextField(
+                  controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(
@@ -88,12 +104,10 @@ class SignupScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                Text(
-                  l10n.password,
-                  textAlign: TextAlign.right,
-                ),
+                Text(l10n.password, textAlign: TextAlign.right),
                 const SizedBox(height: 8),
                 TextField(
+                  controller: _passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: l10n.passwordCreateHint,
@@ -107,12 +121,10 @@ class SignupScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                Text(
-                  l10n.confirmPassword,
-                  textAlign: TextAlign.right,
-                ),
+                Text(l10n.confirmPassword, textAlign: TextAlign.right),
                 const SizedBox(height: 8),
                 TextField(
+                  controller: _confirmPasswordController,
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: l10n.confirmPasswordHint,
