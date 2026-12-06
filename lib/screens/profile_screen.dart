@@ -6,6 +6,7 @@ import '../widgets/custom_bottom_navigation.dart';
 import 'package:go_router/go_router.dart';
 import '../routes/app_router.dart';
 import '../services/training_program_scope.dart';
+import '../services/auth_scope.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -132,17 +133,64 @@ class ProfileScreen extends StatelessWidget {
             onTap: () => _showMessage(context, l10n.changePasswordComingSoon),
           ),
           _SettingsCard(
-            icon: Icons.logout,
-            title: l10n.logout,
-            subtitle: l10n.logoutDescription,
-            iconColor: const Color(0xFFEF5350),
-            onTap: () => _showMessage(context, l10n.logoutComingSoon),
-          ),
+  icon: Icons.logout,
+  title: l10n.logout,
+  subtitle: l10n.logoutDescription,
+  iconColor: const Color(0xFFEF5350),
+  onTap: () => _confirmLogout(context),
+),
         ],
       ),
       bottomNavigationBar: const CustomBottomNavigation(),
     );
   }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+
+  final shouldLogout = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutDescription),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(
+              MaterialLocalizations.of(context).cancelButtonLabel,
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.logout),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (shouldLogout == true && context.mounted) {
+    await _logout(context);
+  }
+}
+
+  Future<void> _logout(BuildContext context) async {
+  final authManager = AuthScope.of(context);
+
+  final success = await authManager.signOut();
+
+  if (!context.mounted) return;
+
+  if (success) {
+    context.go(AppRouter.login);
+  } else {
+    _showMessage(
+      context,
+      authManager.errorMessage ?? 'حدث خطأ أثناء تسجيل الخروج',
+    );
+  }
+}
 
   void _showMessage(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(

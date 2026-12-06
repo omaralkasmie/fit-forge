@@ -8,15 +8,16 @@ class UserRepository {
 
   UserRepository(this._database);
 
-  Future<UserProfile?> getProfile() async {
-    final query = _database.select(_database.userProfiles)..limit(1);
+  Future<UserProfile?> getProfile(String userId) async {
+  final query = _database.select(_database.userProfiles)
+    ..where((table) => table.id.equals(userId));
 
-    final result = await query.getSingleOrNull();
+  final result = await query.getSingleOrNull();
 
-    if (result == null) return null;
+  if (result == null) return null;
 
-    return _toModel(result);
-  }
+  return _toModel(result);
+}
 
   Future<void> saveProfile(UserProfile profile) async {
     final companion = db.UserProfilesCompanion.insert(

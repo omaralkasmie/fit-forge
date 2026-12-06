@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:go_router/go_router.dart';
 
 import 'firebase_options.dart';
 
@@ -38,8 +39,13 @@ void main() async {
 
 class FitForgeApp extends StatefulWidget {
   final AppDatabase? database;
+  final AuthRepository? authRepository;
 
-  const FitForgeApp({super.key, this.database});
+  const FitForgeApp({
+    super.key,
+     this.database,
+     this.authRepository,
+     });
 
   @override
   State<FitForgeApp> createState() => _FitForgeAppState();
@@ -48,6 +54,7 @@ class FitForgeApp extends StatefulWidget {
 class _FitForgeAppState extends State<FitForgeApp> {
   late final AppDatabase _database;
 
+  late final GoRouter _appRouter;
   late final WorkoutRepository _workoutRepository;
   late final ActiveWorkoutRepository _activeWorkoutRepository;
   late final TrainingProgramRepository _trainingProgramRepository;
@@ -67,9 +74,33 @@ class _FitForgeAppState extends State<FitForgeApp> {
   late final AuthRepository _authRepository;
   late final AuthManager _authManager;
 
+  String? _lastAuthUserId;
+  bool _hasHandledAuthState = false;
+
+  void _handleAuthChanged() {
+    final userId = _authManager.currentUser?.uid;
+
+    if (_hasHandledAuthState && userId == _lastAuthUserId) {
+      return;
+    }
+
+    _hasHandledAuthState = true;
+    _lastAuthUserId = userId;
+
+    if (userId == null) {
+      _userManager.clearProfile();
+    } else {
+      _userManager.loadProfile(userId);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+
+    _authRepository = widget.authRepository ?? AuthRepository();
+    _authManager = AuthManager(_authRepository);
+    _appRouter = createAppRouter(_authManager);
 
     // Database
     _database = widget.database ?? AppDatabase();
@@ -81,6 +112,14 @@ class _FitForgeAppState extends State<FitForgeApp> {
     _trainingCycleRepository = TrainingCycleRepository(_database);
     _userRepository = UserRepository(_database);
     _userManager = UserManager(_userRepository);
+    _lastAuthUserId = _authManager.currentUser?.uid;
+    _hasHandledAuthState = true;
+
+    _userInitialization = _lastAuthUserId == null
+        ? Future<void>.value()
+        : _userManager.loadProfile(_lastAuthUserId!);
+
+    _authManager.addListener(_handleAuthChanged);
     _courseRepository = CourseRepository(_database);
     _courseManager = CourseManager(_courseRepository);
 
@@ -98,8 +137,6 @@ class _FitForgeAppState extends State<FitForgeApp> {
     // Initialization
     _workoutInitialization = _workoutManager.restoreActiveWorkout();
 
-    _userInitialization = _userManager.loadProfile();
-
     _courseInitialization = _courseManager.loadCourses().then((_) async {
       await _courseManager.checkCourseExpiration();
     });
@@ -111,9 +148,6 @@ class _FitForgeAppState extends State<FitForgeApp> {
       _userInitialization,
       _courseInitialization,
     ]).then((_) {});
-
-    _authRepository = AuthRepository();
-    _authManager = AuthManager(_authRepository);
   }
 
   @override
@@ -122,8 +156,10 @@ class _FitForgeAppState extends State<FitForgeApp> {
     _trainingProgramManager.dispose();
     _userManager.dispose();
     _courseManager.dispose();
+    _authManager.removeListener(_handleAuthChanged);
     _authManager.dispose();
     _database.close();
+    _appRouter.dispose();
 
     super.dispose();
   }
@@ -189,7 +225,7 @@ class _FitForgeAppState extends State<FitForgeApp> {
                     ],
                     locale: const Locale('ar'),
                     supportedLocales: AppLocalizations.supportedLocales,
-                    routerConfig: appRouter,
+                    routerConfig: _appRouter,
                   ),
                 ),
               ),

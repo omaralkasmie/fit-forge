@@ -12,6 +12,7 @@ class AuthManager extends ChangeNotifier {
 
   User? _currentUser;
   bool _isLoading = false;
+  bool _isInitialized = false;
   String? _errorMessage;
 
   AuthManager(this._authRepository) {
@@ -20,6 +21,7 @@ class AuthManager extends ChangeNotifier {
     _authSubscription = _authRepository.authStateChanges.listen(
       (user) {
         _currentUser = user;
+        _isInitialized = true;
         notifyListeners();
       },
     );
@@ -30,6 +32,7 @@ class AuthManager extends ChangeNotifier {
   bool get isAuthenticated => _currentUser != null;
 
   bool get isLoading => _isLoading;
+  bool get isInitialized => _isInitialized;
 
   String? get errorMessage => _errorMessage;
 
@@ -57,20 +60,23 @@ class AuthManager extends ChangeNotifier {
     });
   }
 
-  Future<void> signOut() async {
-    _setLoading(true);
+  Future<bool> signOut() async {
+  _setLoading(true);
 
-    try {
-      await _authRepository.signOut();
-      _errorMessage = null;
-    } on FirebaseAuthException catch (error) {
-      _errorMessage = error.message ?? 'حدث خطأ أثناء تسجيل الخروج';
-    } catch (_) {
-      _errorMessage = 'حدث خطأ غير متوقع';
-    } finally {
-      _setLoading(false);
-    }
+  try {
+    await _authRepository.signOut();
+    _errorMessage = null;
+    return true;
+  } on FirebaseAuthException catch (error) {
+    _errorMessage = error.message ?? 'حدث خطأ أثناء تسجيل الخروج';
+    return false;
+  } catch (_) {
+    _errorMessage = 'حدث خطأ غير متوقع';
+    return false;
+  } finally {
+    _setLoading(false);
   }
+}
 
   Future<bool> _executeAuth(
     Future<void> Function() action,
@@ -80,6 +86,10 @@ class AuthManager extends ChangeNotifier {
 
     try {
       await action();
+
+      _currentUser = _authRepository.currentUser;
+      notifyListeners();
+
       return true;
     } on FirebaseAuthException catch (error) {
       _errorMessage = _mapFirebaseError(error.code);

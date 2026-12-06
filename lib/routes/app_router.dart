@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../services/auth_manager.dart';
 
 import '../screens/login_screen.dart';
 import '../screens/signup_screen.dart';
@@ -59,8 +60,30 @@ class AppRouter {
   static const courseDetails = '/course-details';
 
 }
+  GoRouter createAppRouter(AuthManager authManager){
+    return GoRouter(
+      refreshListenable: authManager,
+redirect: (context, state) {
+  if (!authManager.isInitialized) {
+    return null;
+  }
 
-final appRouter = GoRouter(
+  final isLoggedIn = authManager.isAuthenticated;
+
+  final isAuthRoute =
+      state.matchedLocation == AppRouter.login ||
+      state.matchedLocation == AppRouter.signup;
+
+  if (!isLoggedIn && !isAuthRoute) {
+    return AppRouter.login;
+  }
+
+  if (isLoggedIn && isAuthRoute) {
+    return AppRouter.home;
+  }
+
+  return null;
+},
   initialLocation: AppRouter.login,
   routes: [
     GoRoute(
@@ -238,3 +261,4 @@ final appRouter = GoRouter(
 ),
   ],
 );
+  }

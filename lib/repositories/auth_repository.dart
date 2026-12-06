@@ -1,21 +1,22 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthRepository {
-  final FirebaseAuth _firebaseAuth;
+  final FirebaseAuth? _firebaseAuth;
 
   AuthRepository({FirebaseAuth? firebaseAuth})
-      : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
+      : _firebaseAuth = firebaseAuth;
 
-  User? get currentUser => _firebaseAuth.currentUser;
+  FirebaseAuth get _auth => _firebaseAuth ?? FirebaseAuth.instance;
 
-  Stream<User?> get authStateChanges =>
-      _firebaseAuth.authStateChanges();
+  User? get currentUser => _auth.currentUser;
+
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   Future<UserCredential> signUp({
     required String email,
     required String password,
   }) async {
-    return await _firebaseAuth.createUserWithEmailAndPassword(
+    return await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -25,13 +26,13 @@ class AuthRepository {
     required String email,
     required String password,
   }) async {
-    return await _firebaseAuth.signInWithEmailAndPassword(
+    return await _auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
   }
 
   Future<void> signOut() async {
-    await _firebaseAuth.signOut();
+    await _auth.signOut();
   }
 }

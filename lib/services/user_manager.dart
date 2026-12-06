@@ -21,25 +21,45 @@ class UserManager extends ChangeNotifier {
 
   Object? get error => _error;
 
-  Future<void> loadProfile() async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
+  int _profileLoadVersion = 0;
 
-    try {
-      _profile = await _repository.getProfile();
-    } catch (error, stackTrace) {
+ Future<void> loadProfile(String userId) async {
+  final requestVersion = ++_profileLoadVersion;
+
+  _isLoading = true;
+  _error = null;
+  notifyListeners();
+
+  try {
+    final profile = await _repository.getProfile(userId);
+
+    if (requestVersion == _profileLoadVersion) {
+      _profile = profile;
+    }
+  } catch (error, stackTrace) {
+    if (requestVersion == _profileLoadVersion) {
       _error = error;
-
       debugPrint('Failed to load user profile: $error');
       debugPrintStack(stackTrace: stackTrace);
-    } finally {
+    }
+  } finally {
+    if (requestVersion == _profileLoadVersion) {
       _isLoading = false;
       notifyListeners();
     }
   }
+}
 
+void clearProfile() {
+  _profileLoadVersion++;
+  _profile = null;
+  _error = null;
+  _isLoading = false;
+  notifyListeners();
+}
   Future<void> saveProfile(UserProfile profile) async {
+    _profileLoadVersion++;
+      
     _isSaving = true;
     _error = null;
     notifyListeners();
