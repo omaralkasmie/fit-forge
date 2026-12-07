@@ -1,3 +1,5 @@
+import 'dart:io';
+import '../services/avatar_service.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/user_scope.dart';
@@ -8,8 +10,57 @@ import '../routes/app_router.dart';
 import '../services/training_program_scope.dart';
 import '../services/auth_scope.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final AvatarService _avatarService = AvatarService();
+
+  Future<void> _pickAvatar() async {
+    final userManager = UserScope.of(context);
+
+    try {
+      final imagePath = await _avatarService.pickAndSaveAvatar();
+
+      if (!mounted || imagePath == null) return;
+
+      final profile = userManager.profile;
+
+      if (profile == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('يرجى إكمال بياناتك الشخصية أولاً'),
+          ),
+        );
+        return;
+      }
+
+      await userManager.saveProfile(
+        profile.copyWith(
+          avatarPath: imagePath,
+          updatedAt: DateTime.now(),
+        ),
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم تحديث الصورة الشخصية بنجاح'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تحديث الصورة: $error')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,11 +106,25 @@ class ProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(height: 16),
-                const CircleAvatar(
-                  backgroundColor: Colors.purple,
-                  radius: 45,
-                  child: Icon(Icons.person, color: Colors.white, size: 45),
-                ),
+                GestureDetector(
+  onTap: _pickAvatar,
+  child: CircleAvatar(
+    backgroundColor: Colors.purple,
+    radius: 45,
+    backgroundImage: profile?.avatarPath != null &&
+            File(profile!.avatarPath!).existsSync()
+        ? FileImage(File(profile.avatarPath!))
+        : null,
+    child: profile?.avatarPath == null ||
+            !File(profile!.avatarPath!).existsSync()
+        ? const Icon(
+            Icons.camera_alt,
+            color: Colors.white,
+            size: 35,
+          )
+        : null,
+  ),
+),
                 const SizedBox(height: 12),
                 Text(
                   profile?.name ?? l10n.username,

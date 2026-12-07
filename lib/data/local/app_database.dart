@@ -231,6 +231,8 @@ class UserProfiles extends Table {
 
   TextColumn get gender => text().nullable()();
 
+  TextColumn get avatarPath => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
 
   DateTimeColumn get updatedAt => dateTime()();
@@ -348,7 +350,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -400,6 +402,27 @@ class AppDatabase extends _$AppDatabase {
           );
         }
       }
+
+      if (from < 9) {
+  final tables = await customSelect(
+    "SELECT name FROM sqlite_master "
+    "WHERE type = 'table' AND name = 'user_profiles'",
+  ).get();
+
+  if (tables.isNotEmpty) {
+    final columns = await customSelect(
+      'PRAGMA table_info(user_profiles)',
+    ).get();
+
+    final hasAvatarPath = columns.any(
+      (column) => column.data['name'] == 'avatar_path',
+    );
+
+    if (!hasAvatarPath) {
+      await m.addColumn(userProfiles, userProfiles.avatarPath);
+    }
+  }
+}
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -11,7 +11,7 @@ class ExerciseImporter {
       'assets/data/exercises.json',
     );
     final translationsString = await rootBundle.loadString(
-      'assets/data/exercise_translations_ar.json',
+      'assets/data/exercise_translations_ar1.json',
     );
 
     final Map<String, dynamic> translations = jsonDecode(translationsString);
@@ -44,7 +44,9 @@ class ExerciseImporter {
       final String nameAr = translation['name'] as String? ?? name;
 
       final String descriptionAr =
-          translation['description'] as String? ?? instructions.join('\n');
+    translation['description'] as String? ??
+    (translation['instructions'] as List<dynamic>?)?.join('\n') ??
+    instructions.join('\n');
 
       final List<String> instructionsAr = translation['instructions'] != null
           ? List<String>.from(translation['instructions'])

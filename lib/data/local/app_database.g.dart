@@ -4343,6 +4343,17 @@ class $UserProfilesTable extends UserProfiles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _avatarPathMeta = const VerificationMeta(
+    'avatarPath',
+  );
+  @override
+  late final GeneratedColumn<String> avatarPath = GeneratedColumn<String>(
+    'avatar_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4375,6 +4386,7 @@ class $UserProfilesTable extends UserProfiles
     height,
     fitnessGoal,
     gender,
+    avatarPath,
     createdAt,
     updatedAt,
   ];
@@ -4442,6 +4454,12 @@ class $UserProfilesTable extends UserProfiles
         gender.isAcceptableOrUnknown(data['gender']!, _genderMeta),
       );
     }
+    if (data.containsKey('avatar_path')) {
+      context.handle(
+        _avatarPathMeta,
+        avatarPath.isAcceptableOrUnknown(data['avatar_path']!, _avatarPathMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4499,6 +4517,10 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.string,
         data['${effectivePrefix}gender'],
       ),
+      avatarPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_path'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4525,6 +4547,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final double? height;
   final String? fitnessGoal;
   final String? gender;
+  final String? avatarPath;
   final DateTime createdAt;
   final DateTime updatedAt;
   const UserProfile({
@@ -4536,6 +4559,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     this.height,
     this.fitnessGoal,
     this.gender,
+    this.avatarPath,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4562,6 +4586,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     if (!nullToAbsent || gender != null) {
       map['gender'] = Variable<String>(gender);
     }
+    if (!nullToAbsent || avatarPath != null) {
+      map['avatar_path'] = Variable<String>(avatarPath);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -4587,6 +4614,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       gender: gender == null && nullToAbsent
           ? const Value.absent()
           : Value(gender),
+      avatarPath: avatarPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarPath),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4606,6 +4636,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       height: serializer.fromJson<double?>(json['height']),
       fitnessGoal: serializer.fromJson<String?>(json['fitnessGoal']),
       gender: serializer.fromJson<String?>(json['gender']),
+      avatarPath: serializer.fromJson<String?>(json['avatarPath']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -4622,6 +4653,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'height': serializer.toJson<double?>(height),
       'fitnessGoal': serializer.toJson<String?>(fitnessGoal),
       'gender': serializer.toJson<String?>(gender),
+      'avatarPath': serializer.toJson<String?>(avatarPath),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -4636,6 +4668,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     Value<double?> height = const Value.absent(),
     Value<String?> fitnessGoal = const Value.absent(),
     Value<String?> gender = const Value.absent(),
+    Value<String?> avatarPath = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => UserProfile(
@@ -4647,6 +4680,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     height: height.present ? height.value : this.height,
     fitnessGoal: fitnessGoal.present ? fitnessGoal.value : this.fitnessGoal,
     gender: gender.present ? gender.value : this.gender,
+    avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -4662,6 +4696,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ? data.fitnessGoal.value
           : this.fitnessGoal,
       gender: data.gender.present ? data.gender.value : this.gender,
+      avatarPath: data.avatarPath.present
+          ? data.avatarPath.value
+          : this.avatarPath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -4678,6 +4715,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('height: $height, ')
           ..write('fitnessGoal: $fitnessGoal, ')
           ..write('gender: $gender, ')
+          ..write('avatarPath: $avatarPath, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4694,6 +4732,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     height,
     fitnessGoal,
     gender,
+    avatarPath,
     createdAt,
     updatedAt,
   );
@@ -4709,6 +4748,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.height == this.height &&
           other.fitnessGoal == this.fitnessGoal &&
           other.gender == this.gender &&
+          other.avatarPath == this.avatarPath &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -4722,6 +4762,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<double?> height;
   final Value<String?> fitnessGoal;
   final Value<String?> gender;
+  final Value<String?> avatarPath;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -4734,6 +4775,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.height = const Value.absent(),
     this.fitnessGoal = const Value.absent(),
     this.gender = const Value.absent(),
+    this.avatarPath = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4747,6 +4789,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.height = const Value.absent(),
     this.fitnessGoal = const Value.absent(),
     this.gender = const Value.absent(),
+    this.avatarPath = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -4763,6 +4806,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<double>? height,
     Expression<String>? fitnessGoal,
     Expression<String>? gender,
+    Expression<String>? avatarPath,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -4776,6 +4820,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (height != null) 'height': height,
       if (fitnessGoal != null) 'fitness_goal': fitnessGoal,
       if (gender != null) 'gender': gender,
+      if (avatarPath != null) 'avatar_path': avatarPath,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -4791,6 +4836,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<double?>? height,
     Value<String?>? fitnessGoal,
     Value<String?>? gender,
+    Value<String?>? avatarPath,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -4804,6 +4850,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       height: height ?? this.height,
       fitnessGoal: fitnessGoal ?? this.fitnessGoal,
       gender: gender ?? this.gender,
+      avatarPath: avatarPath ?? this.avatarPath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -4837,6 +4884,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     if (gender.present) {
       map['gender'] = Variable<String>(gender.value);
     }
+    if (avatarPath.present) {
+      map['avatar_path'] = Variable<String>(avatarPath.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4860,6 +4910,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('height: $height, ')
           ..write('fitnessGoal: $fitnessGoal, ')
           ..write('gender: $gender, ')
+          ..write('avatarPath: $avatarPath, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -10253,6 +10304,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<double?> height,
       Value<String?> fitnessGoal,
       Value<String?> gender,
+      Value<String?> avatarPath,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -10267,6 +10319,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<double?> height,
       Value<String?> fitnessGoal,
       Value<String?> gender,
+      Value<String?> avatarPath,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -10318,6 +10371,11 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<String> get gender => $composableBuilder(
     column: $table.gender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10381,6 +10439,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -10426,6 +10489,11 @@ class $$UserProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get gender =>
       $composableBuilder(column: $table.gender, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -10473,6 +10541,7 @@ class $$UserProfilesTableTableManager
                 Value<double?> height = const Value.absent(),
                 Value<String?> fitnessGoal = const Value.absent(),
                 Value<String?> gender = const Value.absent(),
+                Value<String?> avatarPath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10485,6 +10554,7 @@ class $$UserProfilesTableTableManager
                 height: height,
                 fitnessGoal: fitnessGoal,
                 gender: gender,
+                avatarPath: avatarPath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -10499,6 +10569,7 @@ class $$UserProfilesTableTableManager
                 Value<double?> height = const Value.absent(),
                 Value<String?> fitnessGoal = const Value.absent(),
                 Value<String?> gender = const Value.absent(),
+                Value<String?> avatarPath = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -10511,6 +10582,7 @@ class $$UserProfilesTableTableManager
                 height: height,
                 fitnessGoal: fitnessGoal,
                 gender: gender,
+                avatarPath: avatarPath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

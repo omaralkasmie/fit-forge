@@ -86,6 +86,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ? null
           : _goalController.text.trim(),
       gender: _gender,
+      avatarPath: currentProfile?.avatarPath,
       createdAt: currentProfile?.createdAt ?? now,
       updatedAt: now,
     );

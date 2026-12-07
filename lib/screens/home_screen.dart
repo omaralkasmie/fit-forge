@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +13,7 @@ import '../models/exercise.dart';
 import '../data/workouts/exercise_library.dart';
 import '../models/training_cycle_progress.dart';
 import '../services/user_scope.dart';
+import '../services/locale_scope.dart';
 
 const Color bgColor = Color(0xFF0B0B16);
 const Color cardColor = Color(0xFF15182F);
@@ -118,17 +121,50 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
+              // Header
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.notifications_none,
-                      color: Colors.white,
+                  InkWell(
+                    onTap: () {
+                      final localeManager = LocaleScope.of(context);
+
+                      localeManager.setLocale(
+                        localeManager.locale.languageCode == 'ar'
+                            ? const Locale('en')
+                            : const Locale('ar'),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.language,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            LocaleScope.of(context).locale.languageCode == 'ar'
+                                ? 'EN'
+                                : 'ع',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -141,14 +177,29 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const Spacer(),
-                  const CircleAvatar(
-                    radius: 23,
-                    backgroundColor: purpleColor,
-                    child: Icon(Icons.person, color: Colors.white, size: 28),
+                  GestureDetector(
+                    onTap: () => context.push(AppRouter.profile),
+                    child: CircleAvatar(
+                      radius: 23,
+                      backgroundColor: purpleColor,
+                      backgroundImage:
+                          userProfile?.avatarPath != null &&
+                              File(userProfile!.avatarPath!).existsSync()
+                          ? FileImage(File(userProfile.avatarPath!))
+                          : null,
+                      child:
+                          userProfile?.avatarPath == null ||
+                              !File(userProfile!.avatarPath!).existsSync()
+                          ? const Icon(
+                              Icons.person,
+                              color: Colors.white,
+                              size: 28,
+                            )
+                          : null,
+                    ),
                   ),
                 ],
               ),
-
               const SizedBox(height: 30),
 
               // Welcome

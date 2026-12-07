@@ -41,6 +41,9 @@ dependencies:
   intl: ^0.20.3
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -944,7 +947,7 @@ flutter:
     - assets/images/external_exercises/Zottman_Curl/
     - assets/images/external_exercises/Zottman_Preacher_Curl/
     - assets/data/exercises.json
-    - assets/data/exercise_translations_ar.json
+    - assets/data/exercise_translations_ar1.json
     
 
   # To add assets to your application, add an assets section, like this:

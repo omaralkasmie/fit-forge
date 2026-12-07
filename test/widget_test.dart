@@ -31,7 +31,8 @@ void main() {
         authRepository: FakeAuthRepository(),
       ));
 
-    await tester.pumpAndSettle();
+    await tester.pump();
+await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('FitForge'), findsOneWidget);
   });

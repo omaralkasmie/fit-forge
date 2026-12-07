@@ -18,6 +18,8 @@ import 'services/course_manager.dart';
 import 'services/course_scope.dart';
 import 'services/auth_manager.dart';
 import 'services/auth_scope.dart';
+import 'services/locale_manager.dart';
+import 'services/locale_scope.dart';
 
 import 'data/local/app_database.dart' hide UserProfile;
 
@@ -73,6 +75,8 @@ class _FitForgeAppState extends State<FitForgeApp> {
   late final Future<void> _courseInitialization;
   late final AuthRepository _authRepository;
   late final AuthManager _authManager;
+  late final LocaleManager _localeManager;
+  late final Future<void> _localeInitialization;
 
   String? _lastAuthUserId;
   bool _hasHandledAuthState = false;
@@ -97,6 +101,10 @@ class _FitForgeAppState extends State<FitForgeApp> {
   @override
   void initState() {
     super.initState();
+
+    _localeManager = LocaleManager();
+_localeManager.addListener(_handleLocaleChanged);
+_localeInitialization = _localeManager.loadLocale();
 
     _authRepository = widget.authRepository ?? AuthRepository();
     _authManager = AuthManager(_authRepository);
@@ -147,8 +155,15 @@ class _FitForgeAppState extends State<FitForgeApp> {
       _workoutInitialization,
       _userInitialization,
       _courseInitialization,
+      _localeInitialization,
     ]).then((_) {});
   }
+
+  void _handleLocaleChanged() {
+  if (mounted) {
+    setState(() {});
+  }
+}
 
   @override
   void dispose() {
@@ -160,6 +175,8 @@ class _FitForgeAppState extends State<FitForgeApp> {
     _authManager.dispose();
     _database.close();
     _appRouter.dispose();
+    _localeManager.removeListener(_handleLocaleChanged);
+    _localeManager.dispose();
 
     super.dispose();
   }
@@ -204,6 +221,8 @@ class _FitForgeAppState extends State<FitForgeApp> {
                 notifier: _trainingProgramManager,
                 child: CourseScope(
                   manager: _courseManager,
+                  child: LocaleScope(
+                    notifier: _localeManager,
                   child: MaterialApp.router(
                     debugShowCheckedModeBanner: false,
                     onGenerateTitle: (context) =>
@@ -223,9 +242,10 @@ class _FitForgeAppState extends State<FitForgeApp> {
                       GlobalWidgetsLocalizations.delegate,
                       GlobalCupertinoLocalizations.delegate,
                     ],
-                    locale: const Locale('ar'),
+                    locale: _localeManager.locale,
                     supportedLocales: AppLocalizations.supportedLocales,
                     routerConfig: _appRouter,
+                  ),
                   ),
                 ),
               ),

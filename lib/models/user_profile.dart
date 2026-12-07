@@ -9,6 +9,7 @@ class UserProfile {
   final double? height;
   final String? fitnessGoal;
   final String? gender;
+  final String? avatarPath;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -21,6 +22,7 @@ class UserProfile {
     this.height,
     this.fitnessGoal,
     this.gender,
+    this.avatarPath,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -33,6 +35,7 @@ class UserProfile {
   Object? height = _unset,
   Object? fitnessGoal = _unset,
   Object? gender = _unset,
+  Object? avatarPath = _unset,
   DateTime? updatedAt,
 }) {
   return UserProfile(
@@ -46,6 +49,9 @@ class UserProfile {
         ? this.fitnessGoal
         : fitnessGoal as String?,
     gender: identical(gender, _unset) ? this.gender : gender as String?,
+    avatarPath: identical(avatarPath, _unset)
+      ? this.avatarPath
+      :avatarPath as String?,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );

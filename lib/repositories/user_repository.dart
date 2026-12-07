@@ -29,6 +29,7 @@ class UserRepository {
       height: drift.Value(profile.height),
       fitnessGoal: drift.Value(profile.fitnessGoal),
       gender: drift.Value(profile.gender),
+      avatarPath: drift.Value(profile.avatarPath),
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     );
@@ -48,6 +49,7 @@ class UserRepository {
       height: data.height,
       fitnessGoal: data.fitnessGoal,
       gender: data.gender,
+      avatarPath: data.avatarPath,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
     );

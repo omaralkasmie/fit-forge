@@ -567,6 +567,8 @@ void main() {
               ),
             );
 
+            await testDatabase.customStatement('DROP TABLE user_profiles');
+
         // محاكاة مخطط الإصدار 7 بحذف أعمدة الإصدار 8.
         await testDatabase.customStatement(
           'ALTER TABLE workout_sessions DROP COLUMN course_id',
